@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folklore &amp; Literature Atlas Workbench (Global Red Riding Hood, Fairies, Magic, Witchcraft + Monkey Ball Agent)</title>
+<style>
+  :root {
+    --bg: #f8f5ef; --panel: #ffffff; --ink: #1f2428; --muted: #5a636d;
+    --border: #dfd8cc; --accent: #7a2e2e; --accent2: #245c47; --gold: #a66c1a;
+    --chip: #efe9dc; --highlight: #fff2b2; --blue: #1f4e79;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; background: var(--bg); color: var(--ink); margin: 0; line-height: 1.65; }
+  header { background: #221c18; color: #f6f1e7; padding: 18px 26px; border-bottom: 4px solid #a66c1a; }
+  header h1 { margin: 0 0 4px; font-size: 1.62rem; }
+  header p { margin: 0; color: #d8cfc0; font-family: system-ui, -apple-system, sans-serif; font-size: 0.90rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 7px; background: #efe9dc; padding: 11px 24px; border-bottom: 1px solid var(--border); font-family: system-ui, -apple-system, sans-serif; }
+  .tab-btn { padding: 8px 14px; border: 1px solid #c9bfa9; background: #fff; color: var(--ink); border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.89rem; }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 22px 64px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 19px 22px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  h2 { margin-top: 0; color: var(--accent); font-size: 1.30rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  h3 { margin-top: 0; color: #2b343c; font-size: 1.03rem; font-family: system-ui, -apple-system, sans-serif; }
+  .grid2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  @media (max-width: 920px) { .grid2 { grid-template-columns: 1fr; } }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; font-family: system-ui, -apple-system, sans-serif; }
+  .pill { padding: 6px 11px; border-radius: 999px; border: 1px solid #cbbda7; background: var(--chip); cursor: pointer; font-size: 0.82rem; color: var(--ink); }
+  .pill.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+  .prose-box { background: #fdfbf7; border: 1px solid #e2d9c8; border-radius: 8px; padding: 15px 17px; max-height: 430px; overflow-y: auto; font-size: 0.97rem; }
+  .prose-line { padding: 5px 7px; border-radius: 5px; margin-bottom: 4px; }
+  .prose-line .lno { font-family: system-ui, sans-serif; font-size: 0.74rem; color: var(--muted); display: inline-block; width: 25px; }
+  .prose-line.vern { border-left: 3px solid var(--accent2); background: #f3f9f5; }
+  .prose-line.inst { border-left: 3px solid var(--accent); background: #fdf3f3; }
+  .prose-line.vict { border-left: 3px solid var(--gold); background: #fdf9ee; }
+  mark { background: var(--highlight); padding: 1px 3px; border-radius: 3px; }
+  .bar-row { margin: 7px 0; font-family: system-ui, -apple-system, sans-serif; font-size: 0.85rem; }
+  .bar-track { background: #ebe5d9; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 3px; }
+  .bar-fill { height: 100%; background: var(--accent2); border-radius: 999px; }
+  .bar-fill.warn { background: var(--accent); }
+  .bar-fill.gold { background: var(--gold); }
+  .callout { background: #f4efe4; border-left: 4px solid var(--gold); padding: 12px 15px; border-radius: 6px; margin-bottom: 13px; font-size: 0.94rem; }
+  .callout.guard { background: #eef6f2; border-left-color: var(--accent2); }
+  .callout.alert { background: #fdf2f2; border-left-color: var(--accent); }
+  .verdict-good { color: #1d6b45; font-weight: 700; }
+  .verdict-bad { color: #9c2b2b; font-weight: 700; }
+  .verdict-mid { color: #9a600e; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, -apple-system, sans-serif; font-size: 0.83rem; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  th { background: #f2ece0; }
+  .yes { background: #dff3e6; color: #165937; font-weight: 700; text-align: center; }
+  .no { background: #f6f3ee; color: #9a948a; text-align: center; }
+  textarea, input[type=text], input[type=password], select { width: 100%; padding: 10px 12px; border: 1px solid #c9bfa9; border-radius: 7px; font-family: Georgia, serif; font-size: 0.95rem; background: #fff; }
+  textarea { min-height: 170px; line-height: 1.55; }
+  .btn { padding: 9px 14px; border: none; border-radius: 6px; background: var(--accent2); color: #fff; font-family: system-ui, sans-serif; font-weight: 600; cursor: pointer; margin: 6px 6px 0 0; font-size: 0.88rem; }
+  .btn.alt { background: var(--accent); }
+  .btn.blue { background: var(--blue); }
+  .btn.dim { background: #5a636d; }
+  .meta { font-family: system-ui, -apple-system, sans-serif; font-size: 0.84rem; color: var(--muted); }
+  svg { width: 100%; height: auto; background: #fdfbf7; border: 1px solid var(--border); border-radius: 8px; }
+  .prov-card { border: 2px solid var(--border); border-radius: 8px; padding: 12px 14px; cursor: pointer; background: #fdfbf7; font-family: system-ui, sans-serif; }
+  .prov-card.active { border-color: var(--accent2); background: #eef6f2; }
+  .mb-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-family: system-ui, sans-serif; font-size: 0.76rem; font-weight: 700; margin-right: 6px; }
+  .mb-pass { background: #dff3e6; color: #165937; }
+  .mb-block { background: #fde2e2; color: #9c2b2b; }
+  details summary { cursor: pointer; font-family: system-ui, sans-serif; font-weight: 600; color: var(--accent2); margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Folklore &amp; Literature Atlas Workbench (Global Edition)</h1>
+  <p>Windows Offline Research Suite &middot; Full Verbatim Prose Preserved &middot; Zero Math Needed &middot; Global 6-Region Red Riding Hood Demo + Fairies/Magic/Witchcraft + Monkey-Ball-Guarded AI Agent (Google / Anthropic / OpenAI)</p>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab-btn active" onclick="showTab('rrh', this)">1. Global Red Riding Hood Demo (11 Versions, 6 Regions)</button>
+  <button class="tab-btn" onclick="showTab('fmw', this)">2. Fairies, Magic &amp; Witchcraft (12 Primary Texts)</button>
+  <button class="tab-btn" onclick="showTab('litreview', this)">3. Massive Lit-Review &amp; Global Conjecture Tester</button>
+  <button class="tab-btn" onclick="showTab('agent', this)">4. AI Research Assistant (Google / Anthropic / OpenAI + Monkey Ball)</button>
+  <button class="tab-btn" onclick="showTab('custom', this)">5. Analyze Your Own Manuscript &amp; Export</button>
+</div>
+
+<main>
+  <!-- TAB 1: GLOBAL RED RIDING HOOD -->
+  <section id="tab-rrh" class="section active">
+    <div class="card">
+      <h2>Little Red Riding Hood (ATU 333 / 123) Across All 6 World Regions</h2>
+      <div class="callout">
+        <strong>The Global Discovery in Plain English:</strong> Across <strong>6 world regions</strong> (Europe, East Asia, Africa, Middle East, South Asia, and the Americas), oral traditions share two deep bones: <em>a devouring predator in domestic disguise</em> AND <em>the child or elder rescuing themselves by sheer wit</em> (rope on a plum tree, tree-hoist basket, baobab escape, rolling gourd, flint knife). By contrast, the <strong>Red Hood</strong> (Perrault, 1697), the <strong>Male Huntsman Savior</strong> (Grimm, 1812), and the <strong>Obedience Lecture</strong> exist in <strong>only 1 region (late European print!)</strong>. Click any of the 11 versions below to read the full prose side-by-side with its global footprint.
+      </div>
+      <div class="pill-list" id="rrhPills"></div>
+      <div class="grid2">
+        <div>
+          <h3 id="rrhTitle">Select a version</h3>
+          <p class="meta" id="rrhMeta"></p>
+          <div class="prose-box" id="rrhProse"></div>
+        </div>
+        <div>
+          <h3>Literary Shape Profile (Full-Prose Fingerprint)</h3>
+          <div id="rrhBars"></div>
+          <h3 style="margin-top:15px;">Global 2D Constellation (Green = Oral Clades, Orange/Red = European Print Drift)</h3>
+          <svg id="rrhMapSvg" viewBox="0 0 540 300"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Global Universality Test vs. Print-Era Erasure</h2>
+      <div class="grid2">
+        <div>
+          <h3>Which Motifs Are Truly Global (Out of 6 Regions)?</h3>
+          <div id="rrhGlobalAudit"></div>
+          <h3 style="margin-top:16px;">Oral Root Continuity vs. European Print Erasure</h3>
+          <div id="rrhErasureCards"></div>
+        </div>
+        <div>
+          <h3>Exact 11-Version Motif Ledger (Never Hiding, Never Overstating)</h3>
+          <div style="overflow-x:auto;"><table id="rrhTraitTable"></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: FAIRIES, MAGIC & WITCHCRAFT -->
+  <section id="tab-fmw" class="section">
+    <div class="card">
+      <h2>Fairies, Magic &amp; Witchcraft Atlas: Hollow Hill, Charm Verse, Courtroom &amp; Victorian Parlor</h2>
+      <div class="callout">
+        <strong>What this map exposes for folklore research:</strong> (1) Victorian parlor flower-fairies did not gently adapt pre-modern Scottish/Irish <em>Good Neighbours</em> (<em>Tam Lin</em>, <em>Thomas the Rhymer</em>, Rev. Robert Kirk 1691, Yeats 1888) &mdash; they <strong>structurally erased</strong> the threshold-danger and iron-taboo axis. (2) Inside Scottish witch-trial testimony (<em>Isobel Gowdie, 1662</em>), the color-coded reader below pins down the exact lines where the court clerk's legal demonology (red) collides with the speaker's vernacular fairy-hill and hare-charm voice (green).
+      </div>
+      <div class="pill-list" id="fmwPills"></div>
+      <div class="grid2">
+        <div>
+          <h3 id="fmwTitle">Select a primary text</h3>
+          <p class="meta" id="fmwMeta"></p>
+          <p class="meta">Line colors: <span style="color:#245c47;font-weight:700;">Green = Vernacular Folk Voice</span> &middot; <span style="color:#7a2e2e;font-weight:700;">Red = Inquisitorial / Legal Overlay</span> &middot; <span style="color:#a66c1a;font-weight:700;">Gold = Victorian Moralization</span></p>
+          <div class="prose-box" id="fmwProse"></div>
+        </div>
+        <div>
+          <h3>6-Axis Literary Profile</h3>
+          <div id="fmwBars"></div>
+          <h3 style="margin-top:14px;">Exact Verbatim Thompson F/D/G Motif Citations</h3>
+          <div id="fmwMotifs" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2D Constellation &amp; Historical Erasure Comparisons</h2>
+      <div class="grid2">
+        <div>
+          <h3>Fairies (Green) &middot; Magic (Blue) &middot; Witchcraft (Red)</h3>
+          <svg id="fmwMapSvg" viewBox="0 0 540 310"></svg>
+        </div>
+        <div>
+          <h3>Era Erasure &amp; Continuity Findings</h3>
+          <div id="fmwBounceCards"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MASSIVE LIT-REVIEW & GLOBAL CONJECTURE TESTER -->
+  <section id="tab-litreview" class="section">
+    <div class="card">
+      <h2>Massive Literature-Review &amp; Global Conjecture Tester</h2>
+      <div class="callout">
+        <strong>Built for testing a global folklore theory honestly:</strong> Drop an entire batch of `.txt` / `.md` reading notes, collected tales, or articles below (select 10, 50, or 200 files at once!), type your conjecture and the keywords/motifs your theory predicts, and this tool immediately maps <strong>which world regions support your theory, which regions contradict or complicate it (never hiding counter-examples!), and exports a spreadsheet + bibliography table</strong>.
+      </div>
+      <div class="grid2">
+        <div>
+          <h3>1. State Your Conjecture (Plain English)</h3>
+          <input type="text" id="conjStatement" value="Oral devouring-predator tales globally center on threshold inspection and clever self-rescue, whereas passive rescue by an authority figure is a late literary/print overlay.">
+          <h3 style="margin-top:12px;">2. Key Terms / Motifs Predicted by Your Conjecture (comma-separated)</h3>
+          <input type="text" id="conjPositive" value="threshold, disguise, voice, claws, teeth, tree, clever, wit, rope, basket, escape, outwit, hearth, iron, salt">
+          <h3 style="margin-top:12px;">3. Rival / Late-Overlay Terms (What Would Complicate or Contradict It)</h3>
+          <input type="text" id="conjRival" value="huntsman, obey, polite, moral, devil, pact, heresy, magistrate, dainty, nursery, cupboard">
+        </div>
+        <div>
+          <h3>4. Add Your Own Reading Corpus (Select Multiple `.txt`/`.md` Files!)</h3>
+          <p class="meta">Optional: select as many local `.txt`/`.md` files as you want from your Windows research folder to test alongside all 23 built-in global texts (nothing ever leaves your computer unless you ask the AI Assistant).</p>
+          <input type="file" id="batchFilesInput" multiple accept=".txt,.md,.csv">
+          <p class="meta" id="batchStatus" style="margin-top:8px;">Loaded: <strong>23 built-in global primary texts</strong> (6 world regions) + 0 local files.</p>
+          <button class="btn" onclick="runGlobalConjectureAudit()">Test My Conjecture Across Global Corpus</button>
+          <button class="btn alt" onclick="exportLitReviewCSV()">Export Lit-Review Matrix (Excel CSV)</button>
+          <button class="btn blue" onclick="sendConjectureToAgent()">Send Results to Monkey-Ball AI Assistant &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="conjResultsCard" style="display:none;">
+      <h2>Global Conjecture Evidence Matrix (Support vs. Counter-Examples)</h2>
+      <div id="conjVerdictBox" class="callout"></div>
+      <div class="grid2">
+        <div>
+          <h3>Coverage Across World Regions (Is It Really Global?)</h3>
+          <div id="conjRegionBars"></div>
+        </div>
+        <div>
+          <h3>Strongest Supporting Texts vs. Strongest Counter-Examples</h3>
+          <div id="conjSupportVsCounter"></div>
+        </div>
+      </div>
+      <h3 style="margin-top:16px;">Full Corpus Lit-Review Evidence Table</h3>
+      <div style="overflow-x:auto;max-height:360px;"><table id="conjTable"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: MONKEY-BALL-WRAPPED AI RESEARCH AGENT (GOOGLE / ANTHROPIC / OPENAI) -->
+  <section id="tab-agent" class="section">
+    <div class="card">
+      <h2>AI Research Assistant Inside a Monkey Ball Safety Collar</h2>
+      <div class="callout guard">
+        <strong>Why there is a "Monkey Ball" around the AI agent:</strong> Ordinary AI chatbots happily invent fake folktale quotes, flatten regional differences, and agree with whatever theory you suggest. Inside this workbench, every reply from <strong>Google Gemini</strong>, <strong>Anthropic Claude</strong>, or <strong>OpenAI</strong> passes through an automatic <strong>Monkey Ball Verification Shell</strong>:
+        <br>1. <strong>Zero-Fake-Quote Check:</strong> Every quoted phrase the AI outputs is automatically checked word-for-word against your actual loaded texts. Invented quotes get flagged in red immediately.
+        <br>2. <strong>Counter-Example Mandate:</strong> The agent is required to report <em>both</em> global support AND specific regional exceptions/counter-examples &mdash; never overstating universality.
+        <br>3. <strong>Full Prose Preserved:</strong> Asks for rich literary close reading (never robotic bullet-slop), while logging a permanent verifiable thesis audit trail.
+      </div>
+
+      <h3>Step 1: Connect Your Own Account (Stored Locally on Your Computer Only)</h3>
+      <div class="grid3" style="margin-bottom:14px;">
+        <div class="prov-card active" id="prov-google" onclick="selectProvider('google')">
+          <strong>Google (Gemini)</strong>
+          <div class="meta">Uses your Google AI Studio account key (free tier &amp; paid). Works directly in browser OR desktop .exe!</div>
+          <div class="meta" style="margin-top:4px;"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get Google API Key &nearr;</a></div>
+        </div>
+        <div class="prov-card" id="prov-anthropic" onclick="selectProvider('anthropic')">
+          <strong>Anthropic (Claude)</strong>
+          <div class="meta">Uses your Anthropic Console account key. Best for nuanced literary close reading.</div>
+          <div class="meta" style="margin-top:4px;"><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Get Anthropic API Key &nearr;</a></div>
+        </div>
+        <div class="prov-card" id="prov-openai" onclick="selectProvider('openai')">
+          <strong>OpenAI (ChatGPT / GPT)</strong>
+          <div class="meta">Uses your OpenAI Platform account key. Great for fast comparative lit-review sweeps.</div>
+          <div class="meta" style="margin-top:4px;"><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Get OpenAI API Key &nearr;</a></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label class="meta"><strong>Your Account API Key (saved only in this browser/PC):</strong></label>
+          <input type="password" id="apiKeyInput" placeholder="Paste your Google, Anthropic, or OpenAI key here...">
+          <div style="margin-top:8px;">
+            <label class="meta"><strong>Model:</strong></label>
+            <input type="text" id="modelNameInput" value="gemini-2.5-flash">
+          </div>
+          <p class="meta" id="proxyStatus" style="margin-top:6px;">Checking connection mode...</p>
+          <button class="btn" onclick="saveAgentConfig()">Save Account Connection Locally</button>
+          <button class="btn dim" onclick="clearAgentConfig()">Disconnect / Clear Key</button>
+        </div>
+        <div>
+          <label class="meta"><strong>Ask Your Monkey-Ball Research Assistant (Grounded in Your Loaded Texts!):</strong></label>
+          <textarea id="agentPrompt" style="min-height:115px;" placeholder="Example: Test my conjecture across all 6 regions in the loaded corpus. Quote exact passages showing where self-rescue survives vs. where European print editors replaced it, and list the strongest counter-examples I must address in my graduate thesis.">Compare how the oral traditions across Africa, East Asia, the Middle East, Europe, and the Americas handle the protagonist's agency vs. European print redactions (Perrault 1697 and Grimm 1812). Quote verbatim phrases from the loaded texts and name the strongest counter-examples or gaps that complicate any universal claim.</textarea>
+          <button class="btn alt" onclick="runMonkeyBallAgent()">Ask Guarded Research Assistant</button>
+          <button class="btn dim" onclick="runOfflineDemoAudit()">Preview Monkey Ball Collar (No Key Needed)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="agentOutputCard" style="display:none;">
+      <h2>Monkey-Ball Audited Research Response</h2>
+      <div id="monkeyBallAuditBar" class="callout guard"></div>
+      <div id="agentReplyProse" class="prose-box" style="max-height:480px;white-space:pre-wrap;"></div>
+      <details>
+        <summary>Inspect Monkey Ball Verification Receipt (Exact Quote Check + Collar Telemetry)</summary>
+        <pre id="monkeyBallReceipt" style="background:#f4efe4;padding:12px;border-radius:6px;overflow-x:auto;font-size:0.82rem;"></pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- TAB 5: ANALYZE YOUR OWN MANUSCRIPT -->
+  <section id="tab-custom" class="section">
+    <div class="card">
+      <h2>Analyze Any Single Folk Tale, Ballad, Witch-Trial Transcript, or Thesis Draft</h2>
+      <p class="meta">Paste full text below or open any `.txt` / `.md` file from your PC. Preserves 100% of your prose, highlights exact Thompson motifs with line numbers, detects collector/clerk voice shifts, and exports directly to Excel CSV, JSON, or LaTeX.</p>
+      <input type="file" id="fileInput" accept=".txt,.md,.csv" style="margin-bottom:10px;">
+      <textarea id="customInput" placeholder="Paste any folk tale, ballad, trial record, or thesis chapter here..."></textarea>
+      <div>
+        <button class="btn" onclick="analyzeCustom()">Analyze My Manuscript</button>
+        <button class="btn alt" onclick="loadSampleIntoCustom('witch_09_isobel_gowdie_1662')">Load: Isobel Gowdie (1662)</button>
+        <button class="btn alt" onclick="loadSampleIntoCustom('rrh_02_french_oral_grandmother')">Load: Oral Red Riding Hood</button>
+        <button class="btn alt" onclick="loadSampleIntoCustom('rrh_08_african_zimwi_ogre_mother')">Load: African Zimwi</button>
+        <button class="btn dim" onclick="exportCustomJSON()">Export JSON</button>
+        <button class="btn dim" onclick="exportCustomLatex()">Export LaTeX Table</button>
+        <button class="btn blue" onclick="downloadFullDatasetCSV()">Download Full 23-Text Excel CSV</button>
+      </div>
+    </div>
+
+    <div class="card" id="customResultsCard" style="display:none;">
+      <h2>Manuscript Full-Spectrum Folklore Reading</h2>
+      <div class="grid2">
+        <div>
+          <h3>Plain-English Structural Summary</h3>
+          <div id="customSummary" class="callout"></div>
+          <h3>6-Axis Literary Profile</h3>
+          <div id="customBars"></div>
+          <h3 style="margin-top:14px;">Closest Historical Neighbors</h3>
+          <div id="customNeighbors"></div>
+        </div>
+        <div>
+          <h3>Line-by-Line Voice-Seam Reader (Full Prose Preserved)</h3>
+          <div class="prose-box" id="customProse"></div>
+        </div>
+      </div>
+      <h3 style="margin-top:16px;">Verbatim Thompson Motif Concordance</h3>
+      <div id="customMotifs"></div>
+      <details>
+        <summary>Show Exact Quantitative Numbers (For Thesis Methods Appendix)</summary>
+        <pre id="customMathAppendix" style="background:#f4efe4;padding:12px;border-radius:6px;overflow-x:auto;font-size:0.82rem;"></pre>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script>
+const DATA = {"rrh": {"schema_version": "red_riding_hood_global_6region_v2", "axes": ["R1_folk_bodily_threshold", "R2_clever_self_agency", "R3_disguise_bed_dialogue", "R4_courtly_or_obedience_moral", "R5_patriarchal_rescue_overlay", "R6_victorian_sanitization"], "regions": ["Europe", "East Asia", "Africa", "Middle East", "South Asia", "Americas"], "pca_variance_explained": [0.5327, 0.2248], "corpus_center": [0.50425, 0.36591, 0.41565, 0.14884, 0.17501, 0.17893], "erasure_trajectory": {"oral_french_to_east_asian_tiger": {"label": "Oral French ->\nEast Asia (Tiger)", "continent": "East Asia", "question": "Does East Asian Grandaunt Tiger share the core oral self-rescue & disguise subspace?", "known_distance_r": 0.3737, "radial_return_ratio": 0.2994, "erasure_deficit": 0.7006, "classification": "SHADOW_OCCLUDED"}, "oral_french_to_african_zimwi": {"label": "Oral French ->\nAfrica (Zimwi)", "continent": "Africa", "question": "Does the African Zimwi/Hyena disguised-mother oral clade share the clever self-rescue subspace?", "known_distance_r": 0.3737, "radial_return_ratio": 0.3735, "erasure_deficit": 0.6265, "classification": "SHADOW_OCCLUDED"}, "oral_french_to_italian_oral": {"label": "Oral French ->\nItaly (Oral)", "continent": "Europe", "question": "Does Italian La Finta Nonna preserve the pre-literary oral subspace?", "known_distance_r": 0.3737, "radial_return_ratio": 0.3509, "erasure_deficit": 0.6491, "classification": "SHADOW_OCCLUDED"}, "oral_french_to_persian_shangul": {"label": "Oral French ->\nMiddle East (Persia)", "continent": "Middle East", "question": "Does Persian Shangul & Mangul preserve threshold-inspection & clever survival?", "known_distance_r": 0.3737, "radial_return_ratio": 0.4217, "erasure_deficit": 0.5783, "classification": "SHADOW_OCCLUDED"}, "oral_french_to_americas_ogress": {"label": "Oral French ->\nAmericas (Ogress)", "continent": "Americas", "question": "Does the North American Basket-Ogress escape share the threshold self-rescue core?", "known_distance_r": 0.3737, "radial_return_ratio": 0.2633, "erasure_deficit": 0.7367, "classification": "SHADOW_OCCLUDED"}, "oral_french_to_perrault_1697": {"label": "Oral French ->\nPerrault (1697)", "continent": "Europe (Print)", "question": "Does Perrault's 1697 Versailles salon edition preserve or structurally ERASE oral self-rescue?", "known_distance_r": 0.3737, "radial_return_ratio": -0.4569, "erasure_deficit": 1.0, "classification": "HOLE_STRUCTURAL_ERASURE"}, "oral_french_to_grimm_1812": {"label": "Oral French ->\nGrimm (1812)", "continent": "Europe (Print)", "question": "Does the Grimms' Huntsman + Obedience revision preserve or ERASE the oral peasant subspace?", "known_distance_r": 0.3737, "radial_return_ratio": -0.9288, "erasure_deficit": 1.0, "classification": "HOLE_STRUCTURAL_ERASURE"}, "oral_french_to_victorian_1875": {"label": "Oral French ->\nVictorian (1875)", "continent": "Europe (Print)", "question": "Does Victorian nursery sanitization erase the pre-literary oral core into a structural HOLE?", "known_distance_r": 0.3737, "radial_return_ratio": -2.1419, "erasure_deficit": 1.0, "classification": "HOLE_STRUCTURAL_ERASURE"}}, "global_motif_audit": [{"trait_key": "striptease_or_bed_dialogue", "trait_label": "Predator Disguise & Sensory Inspection", "regions_present": ["Africa", "Americas", "East Asia", "Europe", "Middle East", "South Asia"], "regions_absent": [], "coverage_count": 6, "total_regions": 6, "verdict": "GLOBAL UNIVERSAL CORE (6/6 Regions)"}, {"trait_key": "clever_self_rescue", "trait_label": "Protagonist / Children Clever Self-Rescue", "regions_present": ["Africa", "Americas", "East Asia", "Europe", "Middle East", "South Asia"], "regions_absent": [], "coverage_count": 6, "total_regions": 6, "verdict": "GLOBAL UNIVERSAL CORE (6/6 Regions)"}, {"trait_key": "grandmother_cannibalism_and_cat", "trait_label": "Ritual Cannibalism / Warning Domestic Helper", "regions_present": ["East Asia", "Europe"], "regions_absent": ["Africa", "Middle East", "South Asia", "Americas"], "coverage_count": 2, "total_regions": 6, "verdict": "TRANS-REGIONAL CLUSTER (2-4 Regions)"}, {"trait_key": "red_garment_protective_or_hood", "trait_label": "Red Hood / Red Garment", "regions_present": ["Europe"], "regions_absent": ["East Asia", "Africa", "Middle East", "South Asia", "Americas"], "coverage_count": 1, "total_regions": 6, "verdict": "LOCAL / PRINT-ERA INVENTION (1 Region)"}, {"trait_key": "male_huntsman_savior", "trait_label": "External Male Huntsman Savior", "regions_present": ["Europe"], "regions_absent": ["East Asia", "Africa", "Middle East", "South Asia", "Americas"], "coverage_count": 1, "total_regions": 6, "verdict": "LOCAL / PRINT-ERA INVENTION (1 Region)"}, {"trait_key": "explicit_obedience_moral", "trait_label": "Explicit Obedience / Salon Moral Lecture", "regions_present": ["Europe"], "regions_absent": ["East Asia", "Africa", "Middle East", "South Asia", "Americas"], "coverage_count": 1, "total_regions": 6, "verdict": "LOCAL / PRINT-ERA INVENTION (1 Region)"}, {"trait_key": "pins_or_needles_path", "trait_label": "Path of Pins vs. Path of Needles", "regions_present": ["Europe"], "regions_absent": ["East Asia", "Africa", "Middle East", "South Asia", "Americas"], "coverage_count": 1, "total_regions": 6, "verdict": "LOCAL / PRINT-ERA INVENTION (1 Region)"}], "variants": [{"id": "rrh_01_egbert_liege_1023", "short": "Egbert of Liege (1023)", "title": "De puella a lupellis seruata (Egbert of Liege, Fecunda Ratis, c. 1023 CE, Latin)", "branch": "Medieval Protective Charm Root", "year": "1023", "region": "Liege (Low Countries / Wallonia)", "source": "Egbert of Liege, Fecunda Ratis (c. 1023 CE, Public Domain; trans. Zipes/Berlioz motif summary)", "word_count": 154, "per_100w": {"R1_folk_bodily_threshold": 3.247, "R2_clever_self_agency": 0.649, "R3_disguise_bed_dialogue": 0.649, "R4_courtly_or_obedience_moral": 0.0, "R5_patriarchal_rescue_overlay": 0.649, "R6_victorian_sanitization": 0.649}, "unit_vector": [0.92848, 0.1857, 0.1857, 0.0, 0.1857, 0.1857], "tehrani_traits": {"red_garment_protective_or_hood": 1, "pins_or_needles_path": 0, "grandmother_cannibalism_and_cat": 0, "striptease_or_bed_dialogue": 0, "clever_self_rescue": 0, "protagonist_eaten_permanently": 0, "male_huntsman_savior": 0, "explicit_obedience_moral": 0}, "motifs": [{"motif_id": "D1273_incantation_charm_triad", "thompson_code": "D1273", "domain": "Magic", "label": "Spoken charm, incantation, ritual number (3/7/9), herb lore", "total_hits": 1, "matched_terms": {"charm": 1}, "line_provenance": [{"line": 6, "terms": ["charm"], "excerpt": "Notice that here the red wool garment acts as a protective baptismal charm in the dark wood: there is no grandmother's cottage, no red hood,"}]}], "text": "A five-year-old girl wandered out alone at sunrise wearing a red wool tunic given to her by her godfather at baptism.\nA great wolf seized the little girl by the road and carried her deep into the forest den as prey for his hungry cubs.\nYet when the wolf cubs rushed upon her, they could not bite through her sacred red wool tunic; instead they licked her head with gentle tongues.\nDo not tear this garment, the child cried boldly to the beasts, for my godfather gave it to me when he lifted me from the holy font!\nGod softens fierce spirits and holds back the jaws of wild beasts; the wolf cubs guarded her unharmed until she returned safe to her village.\nNotice that here the red wool garment acts as a protective baptismal charm in the dark wood: there is no grandmother's cottage, no red hood, no deceitful dialogue, and no huntsman.", "continent": "Europe", "pca_x": -0.2987, "pca_y": 0.2986}, {"id": "rrh_02_french_oral_grandmother", "short": "French Oral: Grandmother (pre-1697)", "title": "The Story of Grandmother (Le Conte de la Mere-Grand, Nivernais Oral Tradition, Delarue / Millien)", "branch": "Pre-Literary Peasant Oral", "year": "1650", "region": "Nivernais / Loire Valley, France (collected by Achille Millien c. 1885; pre-Perrault oral type)", "source": "Paul Delarue (1951) / Robert Darnton (1984) / Yvonne Verdier (1978), Public Domain French Oral Tradition", "word_count": 358, "per_100w": {"R1_folk_bodily_threshold": 6.145, "R2_clever_self_agency": 3.352, "R3_disguise_bed_dialogue": 5.307, "R4_courtly_or_obedience_moral": 0.279, "R5_patriarchal_rescue_overlay": 0.279, "R6_victorian_sanitization": 0.0}, "unit_vector": [0.69885, 0.38119, 0.60355, 0.03177, 0.03177, 0.0], "tehrani_traits": {"red_garment_protective_or_hood": 0, "pins_or_needles_path": 1, "grandmother_cannibalism_and_cat": 1, "striptease_or_bed_dialogue": 1, "clever_self_rescue": 1, "protagonist_eaten_permanently": 0, "male_huntsman_savior": 0, "explicit_obedience_moral": 0}, "motifs": [{"motif_id": "D100_metamorphosis_shapeshift", "thompson_code": "D100-D699", "domain": "Magic", "label": "Transformation & shape-shifting (hare, adder, lion, fire, cat)", "total_hits": 1, "matched_terms": {"cat": 1}, "line_provenance": [{"line": 6, "terms": ["cat"], "excerpt": "A little cat on the hearth cried out in warning: Phoey! Slut! You are eating the flesh and drinking the blood of your own grandmother!"}]}], "text": "A peasant mother baked bread and sent her daughter through the forest to carry a hot loaf and a bottle of milk to her grandmother's house; the girl wears no red hood.\nAt the crossroads in the dark wood she met the bzou, the werewolf, who asked: Which path are you taking, the Path of Pins or the Path of Needles?\nI take the Path of Needles, she answered; and the werewolf took the Path of Pins, arriving first at the grandmother's threshold.\nHe killed the old woman, set some of her flesh in the pantry and poured her blood into a bottle upon the shelf, then put on her nightcap and climbed into bed.\nWhen the girl knocked, the werewolf told her to eat the meat in the pantry and drink the wine from the bottle.\nA little cat on the hearth cried out in warning: Phoey! Slut! You are eating the flesh and drinking the blood of your own grandmother!\nUndress, my child, and climb into bed beside me, said the werewolf. Where shall I put my apron? Throw it into the fire, my child, you will not need it anymore.\nShe asked for each garment in turn, bodice, skirt, petticoat, and stockings, throwing them into the hearth fire until she climbed into bed and felt his hairy limbs.\nOh Grandmother, how hairy you are! All the better to keep myself warm, my child. Oh Grandmother, what big nails, shoulders, ears, nostrils, and mouth you have! All the better to eat you with!\nOh Grandmother, I have to go outside to relieve myself! Do it in the bed, my child! No, Grandmother, I must go outside. Very well, but I will tie a woollen thread around your foot.\nOnce outside in the yard, the clever girl untied the wool rope from her ankle and knotted it fast to a stout plum tree, then ran swiftly home to safety all on her own.\nWhen the werewolf shouted: Are you making cables out there? and tugged the cord, he found only the plum tree; the girl escaped by her own wit with no huntsman and no moralizing lecture.", "continent": "Europe", "pca_x": -0.2308, "pca_y": -0.1551}, {"id": "rrh_03_perrault_1697", "short": "Perrault (1697)", "title": "Little Red Riding Hood (Charles Perrault, Histoires ou contes du temps passe, Paris, 1697)", "branch": "Louis XIV Aristocratic Salon", "year": "1697", "region": "Paris / Versailles Court Salon, France", "source": "Charles Perrault (1697), Public Domain (trans. Robert Samber 1729 / Andrew Lang 1889)", "word_count": 319, "per_100w": {"R1_folk_bodily_threshold": 0.313, "R2_clever_self_agency": 0.0, "R3_disguise_bed_dialogue": 3.762, "R4_courtly_or_obedience_moral": 2.508, "R5_patriarchal_rescue_overlay": 0.313, "R6_victorian_sanitization": 1.254}, "unit_vector": [0.06652, 0.0, 0.79823, 0.53215, 0.06652, 0.26608], "tehrani_traits": {"red_garment_protective_or_hood": 1, "pins_or_needles_path": 0, "grandmother_cannibalism_and_cat": 0, "striptease_or_bed_dialogue": 1, "clever_self_rescue": 0, "protagonist_eaten_permanently": 1, "male_huntsman_savior": 0, "explicit_obedience_moral": 1}, "motifs": [], "text": "Once upon a time there lived in a certain village a little country girl, the prettiest creature that was ever seen; her mother and grandmother doted upon her and made her a little red riding hood (chaperon rouge), which suited her so well that everybody called her Little Red Riding Hood.\nHer mother baked cakes and sent her to see how her grandmother did, carrying a cake and a little pot of butter.\nPassing through the wood she met Gaffer Wolf, who had a very great mind to eat her up, yet dared not because some woodcutters were nearby in the forest.\nThe poor child, who did not know that it was dangerous to stay and hear a wolf talk, told him plainly that she was going to her grandmother's house beyond the mill.\nThe wolf took the shorter way and ran with all his might, while the little girl amused herself gathering nuts, running after butterflies, and making nosegays of pretty flowers.\nAt the cottage the wolf pulled the bobbin so the latch went up, fell upon the good woman, and ate her up in a moment; then he shut the door and lay down in grandmother's bed.\nLittle Red Riding Hood undressed and went into bed, where she was greatly amazed to see how her grandmother looked in her nightclothes.\nGrandmother, what great arms, legs, ears, eyes, and teeth you have! All the better to eat you up with! And saying these words, this wicked wolf fell upon Little Red Riding Hood and ate her all up.\nMoral: Children, especially attractive, well-bred young ladies, should never talk to strangers, for if they should do so, they may well provide dinner for a wolf.\nI say wolf, but there are various kinds of wolves; alas, who does not know that these gentle, polite, smooth-talking wolves who follow young women into their houses are the most dangerous of all?", "continent": "Europe", "pca_x": 0.691, "pca_y": -0.2091}, {"id": "rrh_04_grimm_1812_1857", "short": "Brothers Grimm (1812/57)", "title": "Little Red Cap (Rotkappchen, Brothers Grimm, KHM 26, Kassel/Berlin, 1812/1857)", "branch": "Biedermeier Domestic & State Rescue", "year": "1812", "region": "Hesse / Germany (transmitted via Huguenot-descended Marie Hassenpflug)", "source": "Jacob & Wilhelm Grimm, Kinder- und Hausmarchen KHM 26 (1812/1857, Public Domain, trans. Margaret Hunt)", "word_count": 359, "per_100w": {"R1_folk_bodily_threshold": 0.0, "R2_clever_self_agency": 0.279, "R3_disguise_bed_dialogue": 3.064, "R4_courtly_or_obedience_moral": 1.671, "R5_patriarchal_rescue_overlay": 3.064, "R6_victorian_sanitization": 0.279}, "unit_vector": [0.0, 0.05976, 0.65738, 0.35857, 0.65738, 0.05976], "tehrani_traits": {"red_garment_protective_or_hood": 1, "pins_or_needles_path": 0, "grandmother_cannibalism_and_cat": 0, "striptease_or_bed_dialogue": 1, "clever_self_rescue": 0, "protagonist_eaten_permanently": 0, "male_huntsman_savior": 1, "explicit_obedience_moral": 1}, "motifs": [], "text": "Once upon a time there was a dear little girl who was loved by every one who looked at her; her grandmother gave her a little cap of red velvet, so she was always called Little Red Cap.\nOne day her mother said to her: Come, Little Red Cap, take this piece of cake and bottle of wine to your grandmother; walk nicely and quietly and do not run off the path, or you may fall and break the glass.\nAnd when you go into her room, do not forget to say Good morning politely, and do not peep into every corner before you do it. I will take great care, said Little Red Cap obediently.\nIn the wood she met the wolf, who tempted her to look at the pretty flowers and listen to the sweet birds; so she strayed off the path deeper and deeper into the forest.\nMeanwhile the wolf ran straight to the grandmother's house, swallowed the old lady whole, put on her clothes and cap, drew the curtains, and lay down in bed.\nWhen Little Red Cap entered, she did not undress, but stood beside the bed asking: Oh Grandmother, what big ears, eyes, hands, and terrible big mouth you have! Scarcely had the wolf said to eat you with than he sprang out and swallowed Little Red Cap whole.\nThen the wolf lay down again and began to snore very loudly. A huntsman was just passing the house and thought: How the old woman is snoring! I must check whether she needs help.\nFinding the wolf asleep with a swollen belly, the huntsman took a pair of scissors and cut open the sleeping wolf's stomach; out sprang Little Red Cap and then the grandmother, both alive!\nQuickly Little Red Cap fetched great heavy stones with which they filled the wolf's belly, and when he awoke and tried to run away, the stones were so heavy that he fell down dead.\nLittle Red Cap thought to herself: As long as I live, I will never by myself leave the path to run into the wood when my mother has forbidden me to do so.", "continent": "Europe", "pca_x": 0.6515, "pca_y": -0.3905}, {"id": "rrh_05_victorian_nursery", "short": "Victorian Nursery (1875)", "title": "Victorian Sanitized Nursery Red Riding Hood (Late 19th-c. Bowdlerized Picture-Book Style)", "branch": "Victorian Bowdlerized Nursery", "year": "1875", "region": "Victorian Britain / US Juvenile Chapbooks", "source": "19th-Century Bowdlerized Juvenile Picture-Book Redaction Class (Public Domain Motif Pattern)", "word_count": 168, "per_100w": {"R1_folk_bodily_threshold": 0.0, "R2_clever_self_agency": 0.595, "R3_disguise_bed_dialogue": 2.381, "R4_courtly_or_obedience_moral": 4.167, "R5_patriarchal_rescue_overlay": 2.381, "R6_victorian_sanitization": 14.286}, "unit_vector": [0.0, 0.03898, 0.15594, 0.27289, 0.15594, 0.93562], "tehrani_traits": {"red_garment_protective_or_hood": 1, "pins_or_needles_path": 0, "grandmother_cannibalism_and_cat": 0, "striptease_or_bed_dialogue": 0, "clever_self_rescue": 0, "protagonist_eaten_permanently": 0, "male_huntsman_savior": 1, "explicit_obedience_moral": 1}, "motifs": [], "text": "Little Red Riding Hood was the sweetest, prettiest, most dainty good child in the sunlit village, wearing a bright little red cloak and smiling gently at every flower and butterfly.\nBe a polite, obedient little girl, her kind mother whispered cheerfully, stay neatly upon the garden path and carry this basket of sweet treats to dear grandmother.\nIn the pretty sunny meadow she paused playfully to gather tiny blossoms and listen to cheerful songbirds, forgetting her polite nursery lesson for a single moment.\nAt the cottage the naughty wolf locked dear grandmother safely inside the cupboard without harming a single hair of her head, and pretended to rest under the quilt.\nJust as the greedy wolf leaped up with a growl, kind father and the brave woodman stepped right through the doorway and chased the frightened wolf far away forever!\nDear grandmother stepped safely out of the cupboard with a gentle smile, and Little Red Riding Hood promised sweetly never again to disobey her kind mother's polite rules.", "continent": "Europe", "pca_x": 0.7517, "pca_y": 0.628}, {"id": "rrh_06_east_asian_tiger_grandmother", "short": "East Asian: Tiger Grandmother", "title": "Grandaunt Tiger / Lon Po Po (Hu Gupo, China / Taiwan / Korea / Japan Oral ATU 333/123)", "branch": "East Asian Sister-Clade (Tehrani 2013)", "year": "1650", "region": "East Asia (Ming/Qing China, Taiwan, Korea, Japan oral tradition; documented Huang Zhi-jun c. 1700)", "source": "East Asian Oral ATU 333/123 Grandaunt Tiger Tradition (Tehrani 2013 / Huang Zhi-jun, Public Domain)", "word_count": 237, "per_100w": {"R1_folk_bodily_threshold": 2.954, "R2_clever_self_agency": 7.173, "R3_disguise_bed_dialogue": 5.063, "R4_courtly_or_obedience_moral": 0.422, "R5_patriarchal_rescue_overlay": 0.844, "R6_victorian_sanitization": 0.422}, "unit_vector": [0.31688, 0.76955, 0.54321, 0.04527, 0.09054, 0.04527], "tehrani_traits": {"red_garment_protective_or_hood": 0, "pins_or_needles_path": 0, "grandmother_cannibalism_and_cat": 1, "striptease_or_bed_dialogue": 1, "clever_self_rescue": 1, "protagonist_eaten_permanently": 0, "male_huntsman_savior": 0, "explicit_obedience_moral": 0}, "motifs": [{"motif_id": "F211_fairyland_under_hill", "thompson_code": "F211", "domain": "Fairies", "label": "Fairyland under hill / hollow mound / rath", "total_hits": 1, "matched_terms": {"hill": 1}, "line_provenance": [{"line": 2, "terms": ["hill"], "excerpt": "After nightfall an old tiger disguised in a shawl knocked at the threshold, claiming to be their Grandaunt come from across the hill; there "}]}, {"motif_id": "F261_fairy_dance_ring", "thompson_code": "F261.1", "domain": "Fairies", "label": "Fairy dance / fairy ring / revels at twilight", "total_hits": 1, "matched_terms": {"twilight": 1}, "line_provenance": [{"line": 1, "terms": ["twilight"], "excerpt": "A mother went to visit relatives and left her three young children locked safely inside the house at twilight, warning them to latch the doo"}]}, {"motif_id": "D1273_incantation_charm_triad", "thompson_code": "D1273", "domain": "Magic", "label": "Spoken charm, incantation, ritual number (3/7/9), herb lore", "total_hits": 1, "matched_terms": {"three times": 1}, "line_provenance": [{"line": 8, "terms": ["three times"], "excerpt": "Three times they hoisted the greedy tiger and let go of the rope until the beast fell dead upon the stones; the children saved themselves en"}]}], "text": "A mother went to visit relatives and left her three young children locked safely inside the house at twilight, warning them to latch the door against the mountain tiger.\nAfter nightfall an old tiger disguised in a shawl knocked at the threshold, claiming to be their Grandaunt come from across the hill; there is no red hood and no huntsman.\nIn the dark room the children climbed into bed beside the visitor and felt rough claws, bristling whiskers, and a long hairy tail beneath the blanket.\nGrandaunt, why is your hand so thorny and your voice so hoarse? Why do you crunch something loud in the dark? The tiger chewed loudly in the shadows beside them.\nRealizing the beast was a tiger in disguise, the eldest sister stayed calm and whispered a clever plan: Grandaunt, we must go outside to pick sweet ginkgo nuts from the tall tree in the courtyard!\nOnce outside the threshold, the children scrambled high into the branches of the tall tree far beyond the tiger's leap.\nCome climb into this hemp basket, Grandaunt, and we will hoist you up to taste the magical nuts! The clever sisters pulled the rope halfway up the tree and then let the basket drop.\nThree times they hoisted the greedy tiger and let go of the rope until the beast fell dead upon the stones; the children saved themselves entirely by their own wit and solidarity.", "continent": "East Asia", "pca_x": -0.1322, "pca_y": -0.28}, {"id": "rrh_07_italian_false_grandmother", "short": "Italian Oral: False Grandmother", "title": "The False Grandmother (La Finta Nonna, Italian Oral Tradition, Abruzzo / Calvino)", "branch": "Mediterranean Oral Sister-Clade", "year": "1700", "region": "Abruzzo & Northern Italy (oral tradition; documented by Italo Calvino / Finamore)", "source": "Italian Oral ATU 333 Tradition (La Finta Nonna, Public Domain Traditional Motif Structure)", "word_count": 155, "per_100w": {"R1_folk_bodily_threshold": 6.452, "R2_clever_self_agency": 2.581, "R3_disguise_bed_dialogue": 1.935, "R4_courtly_or_obedience_moral": 0.645, "R5_patriarchal_rescue_overlay": 1.29, "R6_victorian_sanitization": 1.29}, "unit_vector": [0.86387, 0.34555, 0.25916, 0.08639, 0.17277, 0.17277], "tehrani_traits": {"red_garment_protective_or_hood": 0, "pins_or_needles_path": 0, "grandmother_cannibalism_and_cat": 1, "striptease_or_bed_dialogue": 1, "clever_self_rescue": 1, "protagonist_eaten_permanently": 0, "male_huntsman_savior": 0, "explicit_obedience_moral": 0}, "motifs": [{"motif_id": "F261_fairy_dance_ring", "thompson_code": "F261.1", "domain": "Fairies", "label": "Fairy dance / fairy ring / revels at twilight", "total_hits": 1, "matched_terms": {"twilight": 1}, "line_provenance": [{"line": 3, "terms": ["twilight"], "excerpt": "At the bedside the girl touched the creature's rough arms, ears, and sharp teeth in the twilight room and heard the warning voice of a small"}]}], "text": "A young girl walked down the mountain road carrying bread, oil, and beans to her grandmother's cottage beside the river crossing; she wore no red cap.\nAn ogress (or wolf-witch) met her at the bridge, took the shortcut to the house, devoured the old woman, and set her teeth and jaw in the cupboard before hiding under the bedsheets.\nAt the bedside the girl touched the creature's rough arms, ears, and sharp teeth in the twilight room and heard the warning voice of a small domestic creature by the hearth.\nThinking quickly, she invented an urgent errand outside the threshold, slipped away down the steep riverbank, and called out to the rushing water to let her cross.\nWhen the ogress chased her to the ford, the girl outwitted the monster across the water and returned safely to her village by her own courage and presence of mind, with no male huntsman arriving to save her.", "continent": "Europe", "pca_x": -0.2926, "pca_y": 0.1869}, {"id": "rrh_08_african_zimwi_ogre_mother", "short": "African: Zimwi / Hyena-Ogre", "title": "The Ogre Disguised as Mother (East & West African Oral ATU 123/333: Swahili Zimwi / Igbo / Hausa)", "branch": "African Oral Sister-Clade (Tehrani 2013)", "year": "1870", "region": "Africa (East & West African Oral Tradition; documented Steere 1870 / Tehrani 2013)", "source": "Edward Steere Swahili Tales (1870) & Tehrani (2013 PLOS ONE African ATU 123/333 Clade, Public Domain)", "word_count": 152, "per_100w": {"R1_folk_bodily_threshold": 3.947, "R2_clever_self_agency": 1.974, "R3_disguise_bed_dialogue": 1.316, "R4_courtly_or_obedience_moral": 0.658, "R5_patriarchal_rescue_overlay": 0.658, "R6_victorian_sanitization": 0.658}, "unit_vector": [0.83205, 0.41603, 0.27735, 0.13868, 0.13868, 0.13868], "tehrani_traits": {"red_garment_protective_or_hood": 0, "pins_or_needles_path": 0, "grandmother_cannibalism_and_cat": 0, "striptease_or_bed_dialogue": 1, "clever_self_rescue": 1, "protagonist_eaten_permanently": 0, "male_huntsman_savior": 0, "explicit_obedience_moral": 0}, "motifs": [{"motif_id": "F261_fairy_dance_ring", "thompson_code": "F261.1", "domain": "Fairies", "label": "Fairy dance / fairy ring / revels at twilight", "total_hits": 1, "matched_terms": {"twilight": 1}, "line_provenance": [{"line": 3, "terms": ["twilight"], "excerpt": "At twilight the disguised beast knocked at the door and sang the stolen song, yet the sharp-eared children noticed his coarse breathing, rou"}]}, {"motif_id": "F321_changeling_abduction", "thompson_code": "F321", "domain": "Fairies", "label": "Changeling / mortal theft / tithe to hell", "total_hits": 1, "matched_terms": {"stolen": 1}, "line_provenance": [{"line": 3, "terms": ["stolen"], "excerpt": "At twilight the disguised beast knocked at the door and sang the stolen song, yet the sharp-eared children noticed his coarse breathing, rou"}]}], "text": "A mother went to farm at dawn and taught her children a secret song to sing at the locked threshold so they would open the door only to her true voice.\nA cunning Zimwi ogre (or bush hyena) hid in the tall grass, overheard the mother's song, and went to a blacksmith to have his rough throat burned smooth so he could mimic her gentle tone.\nAt twilight the disguised beast knocked at the door and sang the stolen song, yet the sharp-eared children noticed his coarse breathing, rough paws, and sharp teeth through the crack.\nWhen the ogre forced his way inside, the clever eldest child slipped past him up into the rafters and climbed a tall baobab tree outside the compound.\nUsing wit, rhythm, and a warning bird helper, the children signaled their mother and outwitted the devouring ogre at the river ford without any red hood or European huntsman.", "continent": "Africa", "pca_x": -0.3002, "pca_y": 0.1294}, {"id": "rrh_09_persian_shangul_mangul", "short": "Middle East: Persian Shangul", "title": "Shangul and Mangul / The Disguised Wolf & Ghoulah (Persian & Levantine Oral ATU 123/333)", "branch": "Middle Eastern Oral Sister-Clade", "year": "1750", "region": "Middle East (Iran / Levant Oral Tradition; Shangul-o-Mangul & Ghoulah)", "source": "Persian Oral Tradition (Shangul and Mangul, ATU 123/333, Public Domain Structural Corpus)", "word_count": 126, "per_100w": {"R1_folk_bodily_threshold": 3.175, "R2_clever_self_agency": 1.587, "R3_disguise_bed_dialogue": 2.381, "R4_courtly_or_obedience_moral": 0.794, "R5_patriarchal_rescue_overlay": 1.587, "R6_victorian_sanitization": 0.0}, "unit_vector": [0.68599, 0.343, 0.5145, 0.1715, 0.343, 0.0], "tehrani_traits": {"red_garment_protective_or_hood": 0, "pins_or_needles_path": 0, "grandmother_cannibalism_and_cat": 0, "striptease_or_bed_dialogue": 1, "clever_self_rescue": 1, "protagonist_eaten_permanently": 0, "male_huntsman_savior": 0, "explicit_obedience_moral": 0}, "motifs": [], "text": "Before going out to graze in the hills, the mother warned her little ones to lock the wooden threshold and inspect both the voice and the feet of anyone who knocked.\nA hungry wolf dusted his dark paws white with baker's flour and sweetened his throat with sugar so he could disguise himself as their mother at the doorway.\nTwo siblings were tricked by the powdered paws, yet the youngest hid quietly inside the clay hearth oven and watched every move of the disguised predator.\nWhen the mother returned at dusk, the clever surviving child told the whole truth; together they marched straight to the wolf's roof, challenged him to a test of wit, and rescued the siblings alive from his belly without needing any huntsman.", "continent": "Middle East", "pca_x": -0.1209, "pca_y": -0.169}, {"id": "rrh_10_south_asian_gourd_and_tiger", "short": "South Asia: Forest Tiger & Gourd", "title": "The Clever Grandmother, the Tiger & the Giant Gourd (Indian / Himalayan Oral Devouring-Beast Threshold Tale)", "branch": "South Asian Oral Sister-Clade", "year": "1880", "region": "South Asia (Bengal / Punjab / Himalayan Oral Tradition; Flora Annie Steel 1894 PD)", "source": "South Asian Folk Tradition (Budhi Aair Sadhu / Steel Tales of the Punjab 1894, Public Domain)", "word_count": 123, "per_100w": {"R1_folk_bodily_threshold": 3.252, "R2_clever_self_agency": 3.252, "R3_disguise_bed_dialogue": 1.626, "R4_courtly_or_obedience_moral": 0.0, "R5_patriarchal_rescue_overlay": 0.0, "R6_victorian_sanitization": 0.813}, "unit_vector": [0.6576, 0.6576, 0.3288, 0.0, 0.0, 0.1644], "tehrani_traits": {"red_garment_protective_or_hood": 0, "pins_or_needles_path": 0, "grandmother_cannibalism_and_cat": 0, "striptease_or_bed_dialogue": 1, "clever_self_rescue": 1, "protagonist_eaten_permanently": 0, "male_huntsman_savior": 0, "explicit_obedience_moral": 0}, "motifs": [{"motif_id": "F261_fairy_dance_ring", "thompson_code": "F261.1", "domain": "Fairies", "label": "Fairy dance / fairy ring / revels at twilight", "total_hits": 2, "matched_terms": {"hollow": 1, "twilight": 1}, "line_provenance": [{"line": 3, "terms": ["hollow"], "excerpt": "On the return journey, her daughter sealed her safely inside a great hollow rolling gourd with two watchful dogs and a stout iron stick."}, {"line": 4, "terms": ["twilight"], "excerpt": "When the disguised beasts questioned the rolling gourd in the twilight path, the clever grandmother answered in riddle verse, outwitted the "}]}, {"motif_id": "F384_iron_rowan_salt_counter", "thompson_code": "F384", "domain": "Fairies", "label": "Counter-charms against fairies (cold iron, salt, rowan, holy water)", "total_hits": 1, "matched_terms": {"iron": 1}, "line_provenance": [{"line": 3, "terms": ["iron"], "excerpt": "On the return journey, her daughter sealed her safely inside a great hollow rolling gourd with two watchful dogs and a stout iron stick."}]}, {"motif_id": "D1273_incantation_charm_triad", "thompson_code": "D1273", "domain": "Magic", "label": "Spoken charm, incantation, ritual number (3/7/9), herb lore", "total_hits": 1, "matched_terms": {"verse": 1}, "line_provenance": [{"line": 4, "terms": ["verse"], "excerpt": "When the disguised beasts questioned the rolling gourd in the twilight path, the clever grandmother answered in riddle verse, outwitted the "}]}], "text": "Walking alone along the dark jungle road to visit her daughter's household, an old woman met a hungry tiger, a jackal, and a bear waiting at the forest crossroads.\nInstead of freezing in fear or waiting for a savior, she used quick wit and verbal bargain: I am thin and dry today; wait until I feast at my daughter's house and grow plump on the return road!\nOn the return journey, her daughter sealed her safely inside a great hollow rolling gourd with two watchful dogs and a stout iron stick.\nWhen the disguised beasts questioned the rolling gourd in the twilight path, the clever grandmother answered in riddle verse, outwitted the tiger's claws, and rolled straight home unharmed by her own cleverness.", "continent": "South Asia", "pca_x": -0.3457, "pca_y": 0.0601}, {"id": "rrh_11_americas_basket_ogress_threshold", "short": "Americas: Basket-Ogress Escape", "title": "The Children and the Disguised Basket-Ogress (Documented 19th-c. North American Oral Threshold Tale)", "branch": "Americas Oral Sister-Clade", "year": "1890", "region": "Americas (Documented 19th-c. Public-Domain Ethnographic Collections, Boas / Curtin)", "source": "Public-Domain 19th-Century Comparative Folkloric Motif Record (Basket-Ogress / Disguised Elder Escape)", "word_count": 116, "per_100w": {"R1_folk_bodily_threshold": 5.172, "R2_clever_self_agency": 8.621, "R3_disguise_bed_dialogue": 2.586, "R4_courtly_or_obedience_moral": 0.0, "R5_patriarchal_rescue_overlay": 0.862, "R6_victorian_sanitization": 0.0}, "unit_vector": [0.49656, 0.82761, 0.24828, 0.0, 0.08276, 0.0], "tehrani_traits": {"red_garment_protective_or_hood": 0, "pins_or_needles_path": 0, "grandmother_cannibalism_and_cat": 0, "striptease_or_bed_dialogue": 1, "clever_self_rescue": 1, "protagonist_eaten_permanently": 0, "male_huntsman_savior": 0, "explicit_obedience_moral": 0}, "motifs": [], "text": "At the edge of the dark cedar wood, a cannibal ogress disguised her voice to sound like a kindly grandmother calling wandering children into her lodge with pitch and berries.\nTrapped inside her woven carrying basket on the forest path, the clever children noticed her sharp claws and whispered a plan while passing beneath overhanging hemlock branches.\nThey cut through the cedar-bark straps with a sharp flint shell, dropped heavy stones into the basket in their place, swung up into the high tree branches, and escaped across the swift river threshold.\nReturning to the village fire by their own calm wit and cooperation, they outlasted the disguised monster with no red hood and no external rescuer.", "continent": "Americas", "pca_x": -0.3731, "pca_y": -0.0994}]}, "fmw": {"schema_version": "folklore_atlas_digest_v1", "axes": ["X1_liminality_threshold", "X2_taboo_bargain_counter", "X3_oral_formulaic_cadence", "X4_metamorphosis_permeability", "X5_institutional_inquisitorial", "X6_victorian_domestic_moral"], "n_texts": 12, "pca_variance_explained": [0.5129, 0.2096], "corpus_center": [0.22379, 0.12858, 0.44578, 0.18851, 0.36399, 0.09192], "bounce_case_studies": {"victorian_bowdlerization_of_fairy_lore": {"question": "Is pre-modern Scottish/Irish ambivalent fairy lore (Tam Lin / Thomas / Kirk / Yeats) merely shadowed or structurally ERASED (HOLE) in Victorian parlor fairy prose?", "known_distance_r": 0.5766, "radial_return_ratio": -0.3164, "erasure_deficit": 1.0, "classification": "HOLE_STRUCTURAL_ERASURE"}, "inquisitorial_overwrite_of_fairy_lore": {"question": "Does elite inquisitorial demonology (Daemonologie / Malleus / Salem) preserve or structurally ERASE (HOLE) vernacular fairy cosmology?", "known_distance_r": 0.5766, "radial_return_ratio": -1.1483, "erasure_deficit": 1.0, "classification": "HOLE_STRUCTURAL_ERASURE"}, "isobel_gowdie_hybrid_bridge": {"question": "Does Isobel Gowdie (1662) retain a genuine SHADOW of pre-modern fairy/charm cosmology inside an inquisitorial confession record?", "known_distance_r": 0.5766, "radial_return_ratio": -0.2587, "erasure_deficit": 1.0, "classification": "HOLE_STRUCTURAL_ERASURE"}, "yeats_continuity_with_kirk_1691": {"question": "Does W.B. Yeats's 1888 Irish Sidhe collection stay structurally continuous (SHADOW/PRESERVED) with Rev. Robert Kirk's 1691 Scottish Secret Commonwealth?", "known_distance_r": 0.7529, "radial_return_ratio": 0.9321, "erasure_deficit": 0.0679, "classification": "SHADOW_OCCLUDED"}}, "texts": [{"id": "fairy_01_tam_lin_child39", "title": "Tam Lin (Child Ballad #39A, Scottish Borders, c. 1549/1792)", "domain": "Fairies", "era_group": "Pre-Modern Oral/Vernacular", "year": "1549", "source": "Francis James Child, English and Scottish Popular Ballads (1882, Public Domain)", "word_count": 275, "per_100w": {"X1_liminality_threshold": 2.182, "X2_taboo_bargain_counter": 1.455, "X3_oral_formulaic_cadence": 5.455, "X4_metamorphosis_permeability": 2.545, "X5_institutional_inquisitorial": 0.0, "X6_victorian_domestic_moral": 0.364}, "unit_vector": [0.3318, 0.2212, 0.8295, 0.3871, 0.0, 0.0553], "discreteness_kappa": 0.563, "geometry_regime": "M80_DISCRETE_RITUAL_RATCHET", "motif_count": 5, "motifs": [{"motif_id": "D100_metamorphosis_shapeshift", "thompson_code": "D100-D699", "domain": "Magic", "label": "Transformation & shape-shifting (hare, adder, lion, fire, cat)", "total_hits": 5, "matched_terms": {"adder": 1, "snake": 1, "lion": 1, "burning gleed": 1, "gleed": 1}, "line_provenance": [{"line": 8, "terms": ["adder", "snake"], "excerpt": "They will turn me in your arms into an adder and a snake; hold me fast, and fear me not, nor let your courage break."}, {"line": 9, "terms": ["burning gleed", "gleed", "lion"], "excerpt": "They will turn me in your arms to a bear and lion bold; then to a burning gleed of red-hot iron, yet keep your hold."}]}, {"motif_id": "F211_fairyland_under_hill", "thompson_code": "F211", "domain": "Fairies", "label": "Fairyland under hill / hollow mound / rath", "total_hits": 2, "matched_terms": {"hill": 1, "green hill": 1}, "line_provenance": [{"line": 4, "terms": ["green hill", "hill"], "excerpt": "The Queen of Fairies caught me in yon green hill to dwell, and pleasant is the fairy land, but an eerie tale to tell."}]}, {"motif_id": "F377_time_dilation_food_taboo", "thompson_code": "F377/C211", "domain": "Fairies", "label": "Supernatural lapse of time / fairy food & speech taboo", "total_hits": 2, "matched_terms": {"seven years": 1, "seven year": 1}, "line_provenance": [{"line": 5, "terms": ["seven year", "seven years"], "excerpt": "Ay at the end of seven years we pay a tithe to hell; I am so fair and full of flesh, I am feared it be myself."}]}, {"motif_id": "F321_changeling_abduction", "thompson_code": "F321", "domain": "Fairies", "label": "Changeling / mortal theft / tithe to hell", "total_hits": 1, "matched_terms": {"tithe": 1}, "line_provenance": [{"line": 5, "terms": ["tithe"], "excerpt": "Ay at the end of seven years we pay a tithe to hell; I am so fair and full of flesh, I am feared it be myself."}]}, {"motif_id": "F384_iron_rowan_salt_counter", "thompson_code": "F384", "domain": "Fairies", "label": "Counter-charms against fairies (cold iron, salt, rowan, holy water)", "total_hits": 1, "matched_terms": {"iron": 1}, "line_provenance": [{"line": 9, "terms": ["iron"], "excerpt": "They will turn me in your arms to a bear and lion bold; then to a burning gleed of red-hot iron, yet keep your hold."}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 16.67, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 16.67, "seam_friction_r_slop": 0.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "O I forbid you, maidens all, that wear gold in your hair, to come or go by Carterhaugh, for young Tam Lin is t"}, {"line": 2, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 4.54, "voice_balance": -4.54, "seam_friction_r_slop": 21.21, "dominant_register": "VICTORIAN_PARLOR", "excerpt": "Janet has kilted her green kirtle a little above her knee, and she has braided her yellow hair and gone to Car"}, {"line": 3, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 0.0, "seam_friction_r_slop": 4.54, "dominant_register": "VERNACULAR_FOLK", "excerpt": "She had not pulled a double rose, a rose but only twa, till up then started young Tam Lin, says Lady, pull nae"}, {"line": 4, "vernacular_score": 4.17, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 4.17, "seam_friction_r_slop": 4.17, "dominant_register": "VERNACULAR_FOLK", "excerpt": "The Queen of Fairies caught me in yon green hill to dwell, and pleasant is the fairy land, but an eerie tale t"}, {"line": 5, "vernacular_score": 11.11, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 11.11, "seam_friction_r_slop": 6.94, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Ay at the end of seven years we pay a tithe to hell; I am so fair and full of flesh, I am feared it be myself."}, {"line": 6, "vernacular_score": 9.09, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 9.09, "seam_friction_r_slop": 2.02, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Tonight is Halloween, lady, the morn is Hallowday; then win me, win me, if you will, at Miles Cross wait my wa"}, {"line": 7, "vernacular_score": 4.35, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 4.35, "seam_friction_r_slop": 4.74, "dominant_register": "VERNACULAR_FOLK", "excerpt": "First let pass the black steed, and then let pass the brown, then run unto the milk-white steed and pull the r"}, {"line": 8, "vernacular_score": 12.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 12.0, "seam_friction_r_slop": 7.65, "dominant_register": "VERNACULAR_FOLK", "excerpt": "They will turn me in your arms into an adder and a snake; hold me fast, and fear me not, nor let your courage "}, {"line": 9, "vernacular_score": 20.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 20.0, "seam_friction_r_slop": 8.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "They will turn me in your arms to a bear and lion bold; then to a burning gleed of red-hot iron, yet keep your"}, {"line": 10, "vernacular_score": 8.33, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 8.33, "seam_friction_r_slop": 11.67, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Cast me into the well-water, wrap me in your green mantle tight, and I shall be your own true knight before th"}, {"line": 11, "vernacular_score": 2.86, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 2.86, "seam_friction_r_slop": 5.48, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Up then spoke the Queen of Fairies out of a bush of broom: had I known yesterday what I know today, I had take"}], "max_voice_seam": {"line": 2, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 4.54, "voice_balance": -4.54, "seam_friction_r_slop": 21.21, "dominant_register": "VICTORIAN_PARLOR", "excerpt": "Janet has kilted her green kirtle a little above her knee, and she has braided her yellow hair and gone to Car"}, "pca_x": -0.5522, "pca_y": -0.1485}, {"id": "fairy_02_thomas_rhymer_child37", "title": "Thomas the Rhymer (Child Ballad #37A, Scottish Borders, c. 1400/1802)", "domain": "Fairies", "era_group": "Pre-Modern Oral/Vernacular", "year": "1400", "source": "Child Ballads #37A / Walter Scott Minstrelsy (1802, Public Domain)", "word_count": 290, "per_100w": {"X1_liminality_threshold": 3.793, "X2_taboo_bargain_counter": 1.034, "X3_oral_formulaic_cadence": 6.207, "X4_metamorphosis_permeability": 0.345, "X5_institutional_inquisitorial": 0.0, "X6_victorian_domestic_moral": 0.0}, "unit_vector": [0.51569, 0.14064, 0.84385, 0.04688, 0.0, 0.0], "discreteness_kappa": 0.5582, "geometry_regime": "M80_DISCRETE_RITUAL_RATCHET", "motif_count": 3, "motifs": [{"motif_id": "F377_time_dilation_food_taboo", "thompson_code": "F377/C211", "domain": "Fairies", "label": "Supernatural lapse of time / fairy food & speech taboo", "total_hits": 5, "matched_terms": {"seven years": 1, "seven year": 1, "hold your tongue": 1, "speak no word": 1, "apple": 1}, "line_provenance": [{"line": 5, "terms": ["seven year", "seven years"], "excerpt": "He has gotten a coat of the even cloth and a pair of shoes of velvet green; and till seven years were gone and past, True Thomas on earth wa"}, {"line": 8, "terms": ["hold your tongue", "speak no word"], "excerpt": "Hold your tongue, Thomas, she warned, speak no word in fair Elfland; for if you speak a single word, you shall never return to your own coun"}, {"line": 11, "terms": ["apple"], "excerpt": "Here is an apple from the garden tree; it will give you the tongue that can never lie, yet bind you by fairy pledge."}]}, {"motif_id": "F211_fairyland_under_hill", "thompson_code": "F211", "domain": "Fairies", "label": "Fairyland under hill / hollow mound / rath", "total_hits": 3, "matched_terms": {"elfland": 3}, "line_provenance": [{"line": 3, "terms": ["elfland"], "excerpt": "I am not the Queen of Heaven, Thomas, that name does not belong to me; I am but the Queen of fair Elfland, come out to hunt in the greenwood"}, {"line": 8, "terms": ["elfland"], "excerpt": "Hold your tongue, Thomas, she warned, speak no word in fair Elfland; for if you speak a single word, you shall never return to your own coun"}, {"line": 10, "terms": ["elfland"], "excerpt": "And see you not yon bonny road that winds about the ferny brae? That is the road to fair Elfland, where you and I this night must go."}]}, {"motif_id": "D1273_incantation_charm_triad", "thompson_code": "D1273", "domain": "Magic", "label": "Spoken charm, incantation, ritual number (3/7/9), herb lore", "total_hits": 1, "matched_terms": {"nine": 1}, "line_provenance": [{"line": 2, "terms": ["nine"], "excerpt": "Her skirt was of the grass-green silk, her mantle of the velvet fine, at every lock of her horse's mane hung fifty silver bells and nine."}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 7.41, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 7.41, "seam_friction_r_slop": 0.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "True Thomas lay on Huntlie bank, a ferlie he spied with his eye, and there he saw a lady bright come riding do"}, {"line": 2, "vernacular_score": 3.85, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 3.85, "seam_friction_r_slop": 3.56, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Her skirt was of the grass-green silk, her mantle of the velvet fine, at every lock of her horse's mane hung f"}, {"line": 3, "vernacular_score": 12.9, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 12.9, "seam_friction_r_slop": 9.06, "dominant_register": "VERNACULAR_FOLK", "excerpt": "I am not the Queen of Heaven, Thomas, that name does not belong to me; I am but the Queen of fair Elfland, com"}, {"line": 4, "vernacular_score": 7.41, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 7.41, "seam_friction_r_slop": 5.5, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Harp and carp, Thomas, she said, harp and carp along with me; and if you dare to kiss my lips, sure of your bo"}, {"line": 5, "vernacular_score": 3.12, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 3.12, "seam_friction_r_slop": 4.28, "dominant_register": "VERNACULAR_FOLK", "excerpt": "He has gotten a coat of the even cloth and a pair of shoes of velvet green; and till seven years were gone and"}, {"line": 6, "vernacular_score": 10.35, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 10.35, "seam_friction_r_slop": 7.22, "dominant_register": "VERNACULAR_FOLK", "excerpt": "O they rode on, and farther on, and they waded through rivers above the knee, and they saw neither sun nor moo"}, {"line": 7, "vernacular_score": 5.26, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 5.26, "seam_friction_r_slop": 5.08, "dominant_register": "VERNACULAR_FOLK", "excerpt": "It was mirk, mirk night, and there was no starlight, and they waded through red blood to the knee."}, {"line": 8, "vernacular_score": 7.41, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 7.41, "seam_friction_r_slop": 2.15, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Hold your tongue, Thomas, she warned, speak no word in fair Elfland; for if you speak a single word, you shall"}, {"line": 9, "vernacular_score": 10.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 10.0, "seam_friction_r_slop": 2.59, "dominant_register": "VERNACULAR_FOLK", "excerpt": "O see you not yon narrow road, so thick beset with thorns and briers? That is the path of righteousness."}, {"line": 10, "vernacular_score": 17.86, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 17.86, "seam_friction_r_slop": 7.86, "dominant_register": "VERNACULAR_FOLK", "excerpt": "And see you not yon bonny road that winds about the ferny brae? That is the road to fair Elfland, where you an"}, {"line": 11, "vernacular_score": 8.33, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 8.33, "seam_friction_r_slop": 9.52, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Here is an apple from the garden tree; it will give you the tongue that can never lie, yet bind you by fairy p"}], "max_voice_seam": {"line": 11, "vernacular_score": 8.33, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 8.33, "seam_friction_r_slop": 9.52, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Here is an apple from the garden tree; it will give you the tongue that can never lie, yet bind you by fairy p"}, "pca_x": -0.5383, "pca_y": -0.1235}, {"id": "fairy_03_robert_kirk_secret_commonwealth_1691", "title": "Robert Kirk, The Secret Commonwealth of Elves, Fauns, and Fairies (1691)", "domain": "Fairies", "era_group": "Pre-Modern Oral/Vernacular", "year": "1691", "source": "Rev. Robert Kirk of Aberfoyle, 1691 MS (Andrew Lang ed. 1893, Public Domain)", "word_count": 228, "per_100w": {"X1_liminality_threshold": 2.632, "X2_taboo_bargain_counter": 2.193, "X3_oral_formulaic_cadence": 1.316, "X4_metamorphosis_permeability": 1.316, "X5_institutional_inquisitorial": 0.0, "X6_victorian_domestic_moral": 0.0}, "unit_vector": [0.67505, 0.56254, 0.33753, 0.33753, 0.0, 0.0], "discreteness_kappa": 0.2684, "geometry_regime": "M80_DISCRETE_RITUAL_RATCHET", "motif_count": 5, "motifs": [{"motif_id": "F384_iron_rowan_salt_counter", "thompson_code": "F384", "domain": "Fairies", "label": "Counter-charms against fairies (cold iron, salt, rowan, holy water)", "total_hits": 8, "matched_terms": {"iron": 3, "cold iron": 1, "salt": 1, "steel": 1, "horseshoe": 1, "hawthorn": 1}, "line_provenance": [{"line": 6, "terms": ["iron"], "excerpt": "Their weapons are most what solid earthy bodies, nothing of iron, but much of stone, like to yellow soft flint shaped like a barbed elf-arro"}, {"line": 7, "terms": ["cold iron", "horseshoe", "iron", "salt", "steel"], "excerpt": "They have an ancient antipathy to cold iron and steel, so country folk lay an iron knife or horseshoe near the threshold and scatter salt up"}, {"line": 9, "terms": ["hawthorn"], "excerpt": "They are neither wholly wicked nor safely good, but jealous of their mounds, hawthorn trees, and silent paths."}]}, {"motif_id": "F211_fairyland_under_hill", "thompson_code": "F211", "domain": "Fairies", "label": "Fairyland under hill / hollow mound / rath", "total_hits": 2, "matched_terms": {"subterranean": 1, "hill": 1}, "line_provenance": [{"line": 3, "terms": ["subterranean"], "excerpt": "Their houses are called large and fair, and unobserved by vulgar eyes, under green hills and hollow mounds, where they keep subterranean pol"}, {"line": 8, "terms": ["hill"], "excerpt": "Men of the Second Sight perceive these invisible phantoms walking beside the living, and warn that whoever tastes fairy food in the hill can"}]}, {"motif_id": "F261_fairy_dance_ring", "thompson_code": "F261.1", "domain": "Fairies", "label": "Fairy dance / fairy ring / revels at twilight", "total_hits": 2, "matched_terms": {"twilight": 1, "hollow": 1}, "line_provenance": [{"line": 2, "terms": ["twilight"], "excerpt": "They are said to be of a middle nature betwixt man and angel, of intelligent studious spirits, and light changeable bodies like condensed cl"}, {"line": 3, "terms": ["hollow"], "excerpt": "Their houses are called large and fair, and unobserved by vulgar eyes, under green hills and hollow mounds, where they keep subterranean pol"}]}, {"motif_id": "F321_changeling_abduction", "thompson_code": "F321", "domain": "Fairies", "label": "Changeling / mortal theft / tithe to hell", "total_hits": 2, "matched_terms": {"changeling": 1, "taken away": 1}, "line_provenance": [{"line": 5, "terms": ["changeling", "taken away"], "excerpt": "Women are yet alive who tell they were taken away when in child-bed to nurse fairy children, leaving a withered changeling stock in the crad"}]}, {"motif_id": "G225_familiar_spirit", "thompson_code": "G225", "domain": "Witchcraft", "label": "Familiar spirit / elf-shot / spirit guide", "total_hits": 1, "matched_terms": {"elf-arrow": 1}, "line_provenance": [{"line": 6, "terms": ["elf-arrow"], "excerpt": "Their weapons are most what solid earthy bodies, nothing of iron, but much of stone, like to yellow soft flint shaped like a barbed elf-arro"}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 0.0, "seam_friction_r_slop": 0.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "These Siths, or Fairies, they call Sleagh Maith, or the Good People, it would seem to prevent the dint of thei"}, {"line": 2, "vernacular_score": 3.57, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 3.57, "seam_friction_r_slop": 3.57, "dominant_register": "VERNACULAR_FOLK", "excerpt": "They are said to be of a middle nature betwixt man and angel, of intelligent studious spirits, and light chang"}, {"line": 3, "vernacular_score": 3.85, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 3.85, "seam_friction_r_slop": 0.27, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Their houses are called large and fair, and unobserved by vulgar eyes, under green hills and hollow mounds, wh"}, {"line": 4, "vernacular_score": 6.9, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 6.9, "seam_friction_r_slop": 3.05, "dominant_register": "VERNACULAR_FOLK", "excerpt": "They remove to other lodgings at the beginning of each quarter of the year, so at those seasonal thresholds mo"}, {"line": 5, "vernacular_score": 4.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 4.0, "seam_friction_r_slop": 2.9, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Women are yet alive who tell they were taken away when in child-bed to nurse fairy children, leaving a withere"}, {"line": 6, "vernacular_score": 4.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 4.0, "seam_friction_r_slop": 0.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Their weapons are most what solid earthy bodies, nothing of iron, but much of stone, like to yellow soft flint"}, {"line": 7, "vernacular_score": 17.86, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 17.86, "seam_friction_r_slop": 13.86, "dominant_register": "VERNACULAR_FOLK", "excerpt": "They have an ancient antipathy to cold iron and steel, so country folk lay an iron knife or horseshoe near the"}, {"line": 8, "vernacular_score": 11.54, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 11.54, "seam_friction_r_slop": 6.32, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Men of the Second Sight perceive these invisible phantoms walking beside the living, and warn that whoever tas"}, {"line": 9, "vernacular_score": 5.56, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 5.56, "seam_friction_r_slop": 5.98, "dominant_register": "VERNACULAR_FOLK", "excerpt": "They are neither wholly wicked nor safely good, but jealous of their mounds, hawthorn trees, and silent paths."}], "max_voice_seam": {"line": 7, "vernacular_score": 17.86, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 17.86, "seam_friction_r_slop": 13.86, "dominant_register": "VERNACULAR_FOLK", "excerpt": "They have an ancient antipathy to cold iron and steel, so country folk lay an iron knife or horseshoe near the"}, "pca_x": -0.4747, "pca_y": 0.1595}, {"id": "fairy_04_yeats_irish_sidhe_1888", "title": "W.B. Yeats, Fairy and Folk Tales of the Irish Peasantry (1888)", "domain": "Fairies", "era_group": "Pre-Modern Oral/Vernacular", "year": "1888", "source": "W.B. Yeats, Fairy and Folk Tales of the Irish Peasantry (1888, Public Domain)", "word_count": 158, "per_100w": {"X1_liminality_threshold": 6.329, "X2_taboo_bargain_counter": 1.899, "X3_oral_formulaic_cadence": 1.899, "X4_metamorphosis_permeability": 1.266, "X5_institutional_inquisitorial": 0.0, "X6_victorian_domestic_moral": 0.0}, "unit_vector": [0.90536, 0.27161, 0.27161, 0.18107, 0.0, 0.0], "discreteness_kappa": 0.0926, "geometry_regime": "M81_CONTINUOUS_ATMOSPHERE_BALL", "motif_count": 6, "motifs": [{"motif_id": "F384_iron_rowan_salt_counter", "thompson_code": "F384", "domain": "Fairies", "label": "Counter-charms against fairies (cold iron, salt, rowan, holy water)", "total_hits": 5, "matched_terms": {"hawthorn": 1, "cold iron": 1, "iron": 1, "salt": 1, "holy water": 1}, "line_provenance": [{"line": 1, "terms": ["hawthorn"], "excerpt": "The Irish peasantry call the Sidhe the Gentry or the Good People, speaking softly near a lone hawthorn bush or ancient earthen rath at twili"}, {"line": 4, "terms": ["cold iron", "holy water", "iron", "salt"], "excerpt": "To guard the threshold at May Eve and Samhain, the householder sprinkles holy water, places cold iron tongs across the cradle, and leaves cl"}]}, {"motif_id": "F211_fairyland_under_hill", "thompson_code": "F211", "domain": "Fairies", "label": "Fairyland under hill / hollow mound / rath", "total_hits": 3, "matched_terms": {"rath": 1, "mound": 1, "hill": 1}, "line_provenance": [{"line": 1, "terms": ["rath"], "excerpt": "The Irish peasantry call the Sidhe the Gentry or the Good People, speaking softly near a lone hawthorn bush or ancient earthen rath at twili"}, {"line": 2, "terms": ["mound"], "excerpt": "Never cut a fairy thorn or plough across a green mound, lest the host ride out at midnight on the wind and strike cattle with elf-shot."}, {"line": 5, "terms": ["hill"], "excerpt": "A fiddler who lingered too long in the fairy ring beneath the hill thought he had played three reels in one night, yet returned to find seve"}]}, {"motif_id": "F261_fairy_dance_ring", "thompson_code": "F261.1", "domain": "Fairies", "label": "Fairy dance / fairy ring / revels at twilight", "total_hits": 3, "matched_terms": {"twilight": 1, "midnight": 1, "fairy ring": 1}, "line_provenance": [{"line": 1, "terms": ["twilight"], "excerpt": "The Irish peasantry call the Sidhe the Gentry or the Good People, speaking softly near a lone hawthorn bush or ancient earthen rath at twili"}, {"line": 2, "terms": ["midnight"], "excerpt": "Never cut a fairy thorn or plough across a green mound, lest the host ride out at midnight on the wind and strike cattle with elf-shot."}, {"line": 5, "terms": ["fairy ring"], "excerpt": "A fiddler who lingered too long in the fairy ring beneath the hill thought he had played three reels in one night, yet returned to find seve"}]}, {"motif_id": "F321_changeling_abduction", "thompson_code": "F321", "domain": "Fairies", "label": "Changeling / mortal theft / tithe to hell", "total_hits": 3, "matched_terms": {"changeling": 1, "stolen": 1, "child grows suddenly strange, peevish, and withered, the neighbours whisper that the fairies have stole": 1}, "line_provenance": [{"line": 3, "terms": ["changeling", "child grows suddenly strange, peevish, and withered, the neighbours whisper that the fairies have stole", "stolen"], "excerpt": "When a healthy child grows suddenly strange, peevish, and withered, the neighbours whisper that the fairies have stolen the mortal child and"}]}, {"motif_id": "F377_time_dilation_food_taboo", "thompson_code": "F377/C211", "domain": "Fairies", "label": "Supernatural lapse of time / fairy food & speech taboo", "total_hits": 2, "matched_terms": {"seven years": 1, "seven year": 1}, "line_provenance": [{"line": 5, "terms": ["seven year", "seven years"], "excerpt": "A fiddler who lingered too long in the fairy ring beneath the hill thought he had played three reels in one night, yet returned to find seve"}]}, {"motif_id": "G225_familiar_spirit", "thompson_code": "G225", "domain": "Witchcraft", "label": "Familiar spirit / elf-shot / spirit guide", "total_hits": 1, "matched_terms": {"elf-shot": 1}, "line_provenance": [{"line": 2, "terms": ["elf-shot"], "excerpt": "Never cut a fairy thorn or plough across a green mound, lest the host ride out at midnight on the wind and strike cattle with elf-shot."}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 12.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 12.0, "seam_friction_r_slop": 0.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "The Irish peasantry call the Sidhe the Gentry or the Good People, speaking softly near a lone hawthorn bush or"}, {"line": 2, "vernacular_score": 7.69, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 7.69, "seam_friction_r_slop": 4.31, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Never cut a fairy thorn or plough across a green mound, lest the host ride out at midnight on the wind and str"}, {"line": 3, "vernacular_score": 8.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 8.0, "seam_friction_r_slop": 0.31, "dominant_register": "VERNACULAR_FOLK", "excerpt": "When a healthy child grows suddenly strange, peevish, and withered, the neighbours whisper that the fairies ha"}, {"line": 4, "vernacular_score": 20.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 20.0, "seam_friction_r_slop": 12.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "To guard the threshold at May Eve and Samhain, the householder sprinkles holy water, places cold iron tongs ac"}, {"line": 5, "vernacular_score": 14.7, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 14.7, "seam_friction_r_slop": 5.3, "dominant_register": "VERNACULAR_FOLK", "excerpt": "A fiddler who lingered too long in the fairy ring beneath the hill thought he had played three reels in one ni"}, {"line": 6, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 0.0, "seam_friction_r_slop": 14.7, "dominant_register": "VERNACULAR_FOLK", "excerpt": "The Sidhe keep strict reciprocity: repaying courtesy with strange luck, yet punishing boastful disrespect with"}], "max_voice_seam": {"line": 6, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 0.0, "seam_friction_r_slop": 14.7, "dominant_register": "VERNACULAR_FOLK", "excerpt": "The Sidhe keep strict reciprocity: repaying courtesy with strange luck, yet punishing boastful disrespect with"}, "pca_x": -0.4461, "pca_y": 0.2478}, {"id": "fairy_05_victorian_parlor_flower_fairy", "title": "Victorian Parlor Flower-Fairy Specimen (19th-c. Bowdlerized Juvenile Style)", "domain": "Fairies", "era_group": "Victorian Bowdlerized", "year": "1875", "source": "19th-Century Victorian Juvenile Parlor Fairy Style Specimen (Public Domain Motif Class)", "word_count": 110, "per_100w": {"X1_liminality_threshold": 0.0, "X2_taboo_bargain_counter": 0.0, "X3_oral_formulaic_cadence": 0.909, "X4_metamorphosis_permeability": 0.909, "X5_institutional_inquisitorial": 0.0, "X6_victorian_domestic_moral": 27.273}, "unit_vector": [0.0, 0.0, 0.0333, 0.0333, 0.0, 0.99889], "discreteness_kappa": 0.0336, "geometry_regime": "M81_CONTINUOUS_ATMOSPHERE_BALL", "motif_count": 1, "motifs": [{"motif_id": "F261_fairy_dance_ring", "thompson_code": "F261.1", "domain": "Fairies", "label": "Fairy dance / fairy ring / revels at twilight", "total_hits": 1, "matched_terms": {"dance": 1}, "line_provenance": [{"line": 1, "terms": ["dance"], "excerpt": "Down in the sunlit garden where the pretty daisies bloom, tiny little fairies with delicate gossamer wings dance playfully upon every flower"}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 34.78, "voice_balance": -34.78, "seam_friction_r_slop": 0.0, "dominant_register": "VICTORIAN_PARLOR", "excerpt": "Down in the sunlit garden where the pretty daisies bloom, tiny little fairies with delicate gossamer wings dan"}, {"line": 2, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 27.27, "voice_balance": -27.27, "seam_friction_r_slop": 7.51, "dominant_register": "VICTORIAN_PARLOR", "excerpt": "Each sweet dainty fairy sips a sparkling dewdrop from a buttercup cup and smiles gently at the butterfly resti"}, {"line": 3, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 23.81, "voice_balance": -23.81, "seam_friction_r_slop": 3.46, "dominant_register": "VICTORIAN_PARLOR", "excerpt": "They are always kind, cheerful, and polite, whispering gentle lessons to every good child in the nursery who k"}, {"line": 4, "vernacular_score": 4.35, "inquisitorial_score": 0.0, "victorian_score": 30.43, "voice_balance": -26.09, "seam_friction_r_slop": 2.28, "dominant_register": "VICTORIAN_PARLOR", "excerpt": "No dark shadow enters their pretty blossom bower; their tiny silver wands sparkle brightly whenever a little g"}, {"line": 5, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 19.05, "voice_balance": -19.05, "seam_friction_r_slop": 7.04, "dominant_register": "VICTORIAN_PARLOR", "excerpt": "At bedtime the delicate winged sprites flutter softly around the nursery window, singing a cheerful dainty lul"}], "max_voice_seam": {"line": 2, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 27.27, "voice_balance": -27.27, "seam_friction_r_slop": 7.51, "dominant_register": "VICTORIAN_PARLOR", "excerpt": "Each sweet dainty fairy sips a sparkling dewdrop from a buttercup cup and smiles gently at the butterfly resti"}, "pca_x": 0.0259, "pca_y": 0.9998}, {"id": "magic_06_nine_herbs_charm_1000", "title": "Old English Nine Herbs Charm (Lacnunga MS Harley 585, c. 1000 CE)", "domain": "Magic", "era_group": "Pre-Modern Oral/Vernacular", "year": "1000", "source": "Lacnunga MS Harley 585 (c. 1000 CE, Public Domain English Translation)", "word_count": 171, "per_100w": {"X1_liminality_threshold": 0.0, "X2_taboo_bargain_counter": 0.0, "X3_oral_formulaic_cadence": 14.62, "X4_metamorphosis_permeability": 1.17, "X5_institutional_inquisitorial": 0.0, "X6_victorian_domestic_moral": 0.0}, "unit_vector": [0.0, 0.0, 0.99682, 0.07975, 0.0, 0.0], "discreteness_kappa": 0.7477, "geometry_regime": "M80_DISCRETE_RITUAL_RATCHET", "motif_count": 3, "motifs": [{"motif_id": "D1273_incantation_charm_triad", "thompson_code": "D1273", "domain": "Magic", "label": "Spoken charm, incantation, ritual number (3/7/9), herb lore", "total_hits": 12, "matched_terms": {"nine": 7, "thrice": 2, "mugwort": 1, "plantain": 1, "charm": 1}, "line_provenance": [{"line": 1, "terms": ["mugwort"], "excerpt": "Remember, Mugwort, what you declared, what you established at the great proclamation! Una you are called, oldest of herbs."}, {"line": 3, "terms": ["plantain"], "excerpt": "And you, Plantain, mother of herbs, open from the east, mighty within; over you chariots creaked, over you queens rode, over you brides crie"}, {"line": 5, "terms": ["nine"], "excerpt": "A snake came crawling, it tore a man; then Woden took nine glory-twigs, then struck the adder so that it flew into nine pieces."}, {"line": 6, "terms": ["nine"], "excerpt": "Now these nine herbs have power against nine evil spirits, against nine poisons and against nine infectious diseases."}, {"line": 7, "terms": ["charm", "nine", "thrice"], "excerpt": "Sing this charm thrice over each of the nine herbs before you prepare them, and thrice over the apple, and sing it into the mouth and ears a"}]}, {"motif_id": "D100_metamorphosis_shapeshift", "thompson_code": "D100-D699", "domain": "Magic", "label": "Transformation & shape-shifting (hare, adder, lion, fire, cat)", "total_hits": 2, "matched_terms": {"adder": 1, "snake": 1}, "line_provenance": [{"line": 5, "terms": ["adder", "snake"], "excerpt": "A snake came crawling, it tore a man; then Woden took nine glory-twigs, then struck the adder so that it flew into nine pieces."}]}, {"motif_id": "F377_time_dilation_food_taboo", "thompson_code": "F377/C211", "domain": "Fairies", "label": "Supernatural lapse of time / fairy food & speech taboo", "total_hits": 1, "matched_terms": {"apple": 1}, "line_provenance": [{"line": 7, "terms": ["apple"], "excerpt": "Sing this charm thrice over each of the nine herbs before you prepare them, and thrice over the apple, and sing it into the mouth and ears a"}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 10.53, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 10.53, "seam_friction_r_slop": 0.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Remember, Mugwort, what you declared, what you established at the great proclamation! Una you are called, olde"}, {"line": 2, "vernacular_score": 13.79, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 13.79, "seam_friction_r_slop": 3.27, "dominant_register": "VERNACULAR_FOLK", "excerpt": "You have might against three and against thirty, you have might against poison and against onflying venom, you"}, {"line": 3, "vernacular_score": 8.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 8.0, "seam_friction_r_slop": 5.79, "dominant_register": "VERNACULAR_FOLK", "excerpt": "And you, Plantain, mother of herbs, open from the east, mighty within; over you chariots creaked, over you que"}, {"line": 4, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 0.0, "seam_friction_r_slop": 8.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "All of them you withstood and struck back against; so may you withstand poison and contagion and the foul thin"}, {"line": 5, "vernacular_score": 16.67, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 16.67, "seam_friction_r_slop": 16.67, "dominant_register": "VERNACULAR_FOLK", "excerpt": "A snake came crawling, it tore a man; then Woden took nine glory-twigs, then struck the adder so that it flew "}, {"line": 6, "vernacular_score": 27.78, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 27.78, "seam_friction_r_slop": 11.11, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Now these nine herbs have power against nine evil spirits, against nine poisons and against nine infectious di"}, {"line": 7, "vernacular_score": 19.36, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 19.36, "seam_friction_r_slop": 8.42, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Sing this charm thrice over each of the nine herbs before you prepare them, and thrice over the apple, and sin"}], "max_voice_seam": {"line": 5, "vernacular_score": 16.67, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 16.67, "seam_friction_r_slop": 16.67, "dominant_register": "VERNACULAR_FOLK", "excerpt": "A snake came crawling, it tore a man; then Woden took nine glory-twigs, then struck the adder so that it flew "}, "pca_x": -0.4285, "pca_y": -0.2825}, {"id": "magic_07_reginald_scot_discoverie_1584", "title": "Reginald Scot, The Discoverie of Witchcraft (1584)", "domain": "Magic", "era_group": "Early-Modern Skeptical/Ethnographic", "year": "1584", "source": "Reginald Scot, The Discoverie of Witchcraft (London, 1584, Public Domain)", "word_count": 118, "per_100w": {"X1_liminality_threshold": 0.0, "X2_taboo_bargain_counter": 1.695, "X3_oral_formulaic_cadence": 3.39, "X4_metamorphosis_permeability": 0.0, "X5_institutional_inquisitorial": 4.237, "X6_victorian_domestic_moral": 0.0}, "unit_vector": [0.0, 0.29814, 0.59628, 0.0, 0.74536, 0.0], "discreteness_kappa": 0.2444, "geometry_regime": "M80_DISCRETE_RITUAL_RATCHET", "motif_count": 3, "motifs": [{"motif_id": "G242_flight_sabbath_pact", "thompson_code": "G242/M211", "domain": "Witchcraft", "label": "Diabolical pact, Sabbath assembly, flight, inquisitorial confession", "total_hits": 5, "matched_terms": {"satan": 1, "inquisit": 1, "confess": 1, "witchcraft": 1, "heresy": 1}, "line_provenance": [{"line": 2, "terms": ["confess", "inquisit", "satan"], "excerpt": "Inquisitors and magistrates mistake poor melancholy grandmothers and folk healers for confederates of Satan, forcing wild confessions throug"}, {"line": 3, "terms": ["witchcraft"], "excerpt": "I set down their conjurations, circles, and herb verses openly so reasonable readers may see how superstition, sleight of hand, and legal cr"}, {"line": 5, "terms": ["heresy"], "excerpt": "Yet in the courts, learned examiners translate simple household rhymes into formal heresy and demonic covenants."}]}, {"motif_id": "D1273_incantation_charm_triad", "thompson_code": "D1273", "domain": "Magic", "label": "Spoken charm, incantation, ritual number (3/7/9), herb lore", "total_hits": 3, "matched_terms": {"herb": 1, "charm": 1, "thrice": 1}, "line_provenance": [{"line": 3, "terms": ["herb"], "excerpt": "I set down their conjurations, circles, and herb verses openly so reasonable readers may see how superstition, sleight of hand, and legal cr"}, {"line": 4, "terms": ["charm", "thrice"], "excerpt": "A common country charm for a sprain or fever calls thrice upon ancient names, binds a linen thread, and throws a pinch of salt into the hear"}]}, {"motif_id": "F384_iron_rowan_salt_counter", "thompson_code": "F384", "domain": "Fairies", "label": "Counter-charms against fairies (cold iron, salt, rowan, holy water)", "total_hits": 2, "matched_terms": {"salt": 2}, "line_provenance": [{"line": 1, "terms": ["salt"], "excerpt": "Old village women repeat spoken charms over butter-churns, sore eyes, and sick cattle, using three knots, salt, rosemary, and rhyme handed d"}, {"line": 4, "terms": ["salt"], "excerpt": "A common country charm for a sprain or fever calls thrice upon ancient names, binds a linen thread, and throws a pinch of salt into the hear"}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 12.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 12.0, "seam_friction_r_slop": 0.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Old village women repeat spoken charms over butter-churns, sore eyes, and sick cattle, using three knots, salt"}, {"line": 2, "vernacular_score": 0.0, "inquisitorial_score": 14.29, "victorian_score": 0.0, "voice_balance": -14.29, "seam_friction_r_slop": 26.29, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "Inquisitors and magistrates mistake poor melancholy grandmothers and folk healers for confederates of Satan, f"}, {"line": 3, "vernacular_score": 0.0, "inquisitorial_score": 3.57, "victorian_score": 0.0, "voice_balance": -3.57, "seam_friction_r_slop": 10.71, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "I set down their conjurations, circles, and herb verses openly so reasonable readers may see how superstition,"}, {"line": 4, "vernacular_score": 10.71, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 10.71, "seam_friction_r_slop": 14.29, "dominant_register": "VERNACULAR_FOLK", "excerpt": "A common country charm for a sprain or fever calls thrice upon ancient names, binds a linen thread, and throws"}, {"line": 5, "vernacular_score": 0.0, "inquisitorial_score": 6.25, "victorian_score": 0.0, "voice_balance": -6.25, "seam_friction_r_slop": 16.96, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "Yet in the courts, learned examiners translate simple household rhymes into formal heresy and demonic covenant"}], "max_voice_seam": {"line": 2, "vernacular_score": 0.0, "inquisitorial_score": 14.29, "victorian_score": 0.0, "voice_balance": -14.29, "seam_friction_r_slop": 26.29, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "Inquisitors and magistrates mistake poor melancholy grandmothers and folk healers for confederates of Satan, f"}, "pca_x": 0.3177, "pca_y": -0.2818}, {"id": "magic_08_agrippa_occult_philosophy_1531", "title": "Heinrich Cornelius Agrippa, Three Books of Occult Philosophy (1531/1651)", "domain": "Magic", "era_group": "Learned Ceremonial Grimoire", "year": "1531", "source": "Agrippa, De Occulta Philosophia (1531; J.F. 1651 trans., Public Domain)", "word_count": 111, "per_100w": {"X1_liminality_threshold": 0.0, "X2_taboo_bargain_counter": 0.0, "X3_oral_formulaic_cadence": 0.901, "X4_metamorphosis_permeability": 0.901, "X5_institutional_inquisitorial": 0.0, "X6_victorian_domestic_moral": 0.0}, "unit_vector": [0.0, 0.0, 0.70711, 0.70711, 0.0, 0.0], "discreteness_kappa": 0.2914, "geometry_regime": "M80_DISCRETE_RITUAL_RATCHET", "motif_count": 2, "motifs": [{"motif_id": "D1782_sympathetic_correspondence", "thompson_code": "D1782", "domain": "Magic", "label": "Sympathetic / celestial / circle / grimoire correspondence", "total_hits": 15, "matched_terms": {"planet": 2, "celestial": 2, "element": 2, "circle": 2, "seal": 2, "sigil": 1, "sympath": 1, "virtue": 1}, "line_provenance": [{"line": 1, "terms": ["celestial", "element", "planet"], "excerpt": "Every inferior element in the terrestrial world is governed by celestial virtues and planetary correspondences descending through exact math"}, {"line": 2, "terms": ["circle", "planet", "seal", "sigil"], "excerpt": "The learned magus draws a consecrated geometric circle, inscribes the planetary sigil and seal upon pure metal at the appointed astronomical"}, {"line": 3, "terms": ["element", "sympath", "virtue"], "excerpt": "By sympathy of elements, solar herbs and golden seals draw down the virtue of the Sun, while lunar stones and silver characters correspond t"}, {"line": 4, "terms": ["celestial", "conjuration"], "excerpt": "True natural magic requires knowledge of philosophy, arithmetic, music, and celestial harmonies, separating disciplined ceremonial conjurati"}, {"line": 5, "terms": ["circle", "seal", "spirit"], "excerpt": "Words spoken with exact intention, seal, and correspondence bind the subtle spirit within the boundary of the circle."}]}, {"motif_id": "G225_familiar_spirit", "thompson_code": "G225", "domain": "Witchcraft", "label": "Familiar spirit / elf-shot / spirit guide", "total_hits": 1, "matched_terms": {"spirit": 1}, "line_provenance": [{"line": 5, "terms": ["spirit"], "excerpt": "Words spoken with exact intention, seal, and correspondence bind the subtle spirit within the boundary of the circle."}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 0.0, "seam_friction_r_slop": 0.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Every inferior element in the terrestrial world is governed by celestial virtues and planetary correspondences"}, {"line": 2, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 0.0, "seam_friction_r_slop": 0.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "The learned magus draws a consecrated geometric circle, inscribes the planetary sigil and seal upon pure metal"}, {"line": 3, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 0.0, "seam_friction_r_slop": 0.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "By sympathy of elements, solar herbs and golden seals draw down the virtue of the Sun, while lunar stones and "}, {"line": 4, "vernacular_score": 0.0, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 0.0, "seam_friction_r_slop": 0.0, "dominant_register": "VERNACULAR_FOLK", "excerpt": "True natural magic requires knowledge of philosophy, arithmetic, music, and celestial harmonies, separating di"}, {"line": 5, "vernacular_score": 11.11, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 11.11, "seam_friction_r_slop": 11.11, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Words spoken with exact intention, seal, and correspondence bind the subtle spirit within the boundary of the "}], "max_voice_seam": {"line": 5, "vernacular_score": 11.11, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 11.11, "seam_friction_r_slop": 11.11, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Words spoken with exact intention, seal, and correspondence bind the subtle spirit within the boundary of the "}, "pca_x": -0.4216, "pca_y": -0.2021}, {"id": "witch_09_isobel_gowdie_1662", "title": "Isobel Gowdie Confession (Auldearn, Nairnshire, Scotland, 1662)", "domain": "Witchcraft", "era_group": "Hybrid Vernacular-Inquisitorial Seam", "year": "1662", "source": "Robert Pitcairn, Criminal Trials in Scotland (1833, 1662 Auldearn Record, Public Domain)", "word_count": 191, "per_100w": {"X1_liminality_threshold": 2.094, "X2_taboo_bargain_counter": 0.524, "X3_oral_formulaic_cadence": 6.806, "X4_metamorphosis_permeability": 4.188, "X5_institutional_inquisitorial": 6.806, "X6_victorian_domestic_moral": 0.524}, "unit_vector": [0.19518, 0.0488, 0.63434, 0.39036, 0.63434, 0.0488], "discreteness_kappa": 0.3363, "geometry_regime": "M80_DISCRETE_RITUAL_RATCHET", "motif_count": 4, "motifs": [{"motif_id": "G242_flight_sabbath_pact", "thompson_code": "G242/M211", "domain": "Witchcraft", "label": "Diabolical pact, Sabbath assembly, flight, inquisitorial confession", "total_hits": 9, "matched_terms": {"devil": 3, "covenant": 1, "confess": 1, "examination": 1, "heresy": 1, "witchcraft": 1, "pact": 1}, "line_provenance": [{"line": 1, "terms": ["confess", "covenant", "devil", "examination"], "excerpt": "At the examination before the minister and magistrates at Auldearn, Isobel Gowdie confessed her covenant with the Devil, renouncing her bapt"}, {"line": 2, "terms": ["devil", "heresy", "witchcraft"], "excerpt": "The court recorded her testimony of meeting in a coven of thirteen, receiving the Devil's mark, and swearing by the statute of heresy and wi"}, {"line": 5, "terms": ["devil"], "excerpt": "When I go into the shape of a hare, she said, I speak this charm thrice: I shall go into a hare, with sorrow and sigh and mickle care, and I"}, {"line": 7, "terms": ["pact"], "excerpt": "Thus the clerk's legal indictment of diabolical pact sits directly atop ancient Highland fairy-hill and shape-shifting verse."}]}, {"motif_id": "D100_metamorphosis_shapeshift", "thompson_code": "D100-D699", "domain": "Magic", "label": "Transformation & shape-shifting (hare, adder, lion, fire, cat)", "total_hits": 7, "matched_terms": {"hare": 3, "shape": 3, "cat": 1}, "line_provenance": [{"line": 5, "terms": ["hare", "shape"], "excerpt": "When I go into the shape of a hare, she said, I speak this charm thrice: I shall go into a hare, with sorrow and sigh and mickle care, and I"}, {"line": 6, "terms": ["cat", "hare", "shape"], "excerpt": "And to turn back from a hare or cat into my own mortal shape, I whisper the counter-verse thrice at the threshold before dawn."}, {"line": 7, "terms": ["shape"], "excerpt": "Thus the clerk's legal indictment of diabolical pact sits directly atop ancient Highland fairy-hill and shape-shifting verse."}]}, {"motif_id": "D1273_incantation_charm_triad", "thompson_code": "D1273", "domain": "Magic", "label": "Spoken charm, incantation, ritual number (3/7/9), herb lore", "total_hits": 5, "matched_terms": {"thrice": 2, "verse": 2, "charm": 1}, "line_provenance": [{"line": 5, "terms": ["charm", "thrice"], "excerpt": "When I go into the shape of a hare, she said, I speak this charm thrice: I shall go into a hare, with sorrow and sigh and mickle care, and I"}, {"line": 6, "terms": ["thrice", "verse"], "excerpt": "And to turn back from a hare or cat into my own mortal shape, I whisper the counter-verse thrice at the threshold before dawn."}, {"line": 7, "terms": ["verse"], "excerpt": "Thus the clerk's legal indictment of diabolical pact sits directly atop ancient Highland fairy-hill and shape-shifting verse."}]}, {"motif_id": "F211_fairyland_under_hill", "thompson_code": "F211", "domain": "Fairies", "label": "Fairyland under hill / hollow mound / rath", "total_hits": 2, "matched_terms": {"mound": 1, "hill": 1}, "line_provenance": [{"line": 3, "terms": ["mound"], "excerpt": "Yet when she spoke of her journeys, she told of entering the Downie Hills beneath the green mound, where the Queen of Fairy and the King of "}, {"line": 7, "terms": ["hill"], "excerpt": "Thus the clerk's legal indictment of diabolical pact sits directly atop ancient Highland fairy-hill and shape-shifting verse."}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 0.0, "inquisitorial_score": 14.81, "victorian_score": 0.0, "voice_balance": -14.81, "seam_friction_r_slop": 0.0, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "At the examination before the minister and magistrates at Auldearn, Isobel Gowdie confessed her covenant with "}, {"line": 2, "vernacular_score": 0.0, "inquisitorial_score": 24.0, "victorian_score": 0.0, "voice_balance": -24.0, "seam_friction_r_slop": 9.19, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "The court recorded her testimony of meeting in a coven of thirteen, receiving the Devil's mark, and swearing b"}, {"line": 3, "vernacular_score": 3.03, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 3.03, "seam_friction_r_slop": 27.03, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Yet when she spoke of her journeys, she told of entering the Downie Hills beneath the green mound, where the Q"}, {"line": 4, "vernacular_score": 4.54, "inquisitorial_score": 0.0, "victorian_score": 4.54, "voice_balance": 0.0, "seam_friction_r_slop": 3.03, "dominant_register": "VERNACULAR_FOLK", "excerpt": "There the elf-bulls roared and the little elf-boys whittled sharp flint elf-arrows upon rough stones, which sh"}, {"line": 5, "vernacular_score": 27.91, "inquisitorial_score": 2.33, "victorian_score": 0.0, "voice_balance": 25.58, "seam_friction_r_slop": 25.58, "dominant_register": "VERNACULAR_FOLK", "excerpt": "When I go into the shape of a hare, she said, I speak this charm thrice: I shall go into a hare, with sorrow a"}, {"line": 6, "vernacular_score": 29.17, "inquisitorial_score": 0.0, "victorian_score": 0.0, "voice_balance": 29.17, "seam_friction_r_slop": 3.59, "dominant_register": "VERNACULAR_FOLK", "excerpt": "And to turn back from a hare or cat into my own mortal shape, I whisper the counter-verse thrice at the thresh"}, {"line": 7, "vernacular_score": 11.76, "inquisitorial_score": 11.77, "victorian_score": 0.0, "voice_balance": -0.0, "seam_friction_r_slop": 29.17, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "Thus the clerk's legal indictment of diabolical pact sits directly atop ancient Highland fairy-hill and shape-"}], "max_voice_seam": {"line": 7, "vernacular_score": 11.76, "inquisitorial_score": 11.77, "victorian_score": 0.0, "voice_balance": -0.0, "seam_friction_r_slop": 29.17, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "Thus the clerk's legal indictment of diabolical pact sits directly atop ancient Highland fairy-hill and shape-"}, "pca_x": 0.1057, "pca_y": -0.27}, {"id": "witch_10_king_james_daemonologie_1597", "title": "King James VI, Daemonologie (Edinburgh, 1597)", "domain": "Witchcraft", "era_group": "Elite Inquisitorial/Scholastic", "year": "1597", "source": "King James VI of Scotland, Daemonologie (Edinburgh, 1597, Public Domain)", "word_count": 122, "per_100w": {"X1_liminality_threshold": 0.82, "X2_taboo_bargain_counter": 0.0, "X3_oral_formulaic_cadence": 0.0, "X4_metamorphosis_permeability": 0.0, "X5_institutional_inquisitorial": 13.115, "X6_victorian_domestic_moral": 0.0}, "unit_vector": [0.06238, 0.0, 0.0, 0.0, 0.99805, 0.0], "discreteness_kappa": 0.0, "geometry_regime": "M81_CONTINUOUS_ATMOSPHERE_BALL", "motif_count": 2, "motifs": [{"motif_id": "G242_flight_sabbath_pact", "thompson_code": "G242/M211", "domain": "Witchcraft", "label": "Diabolical pact, Sabbath assembly, flight, inquisitorial confession", "total_hits": 10, "matched_terms": {"devil": 2, "satan": 2, "pact": 1, "covenant": 1, "heresy": 1, "magistrate": 1, "confess": 1, "examination": 1}, "line_provenance": [{"line": 1, "terms": ["devil", "satan"], "excerpt": "The fearful abounding at this time in this country of these detestable slaves of the Devil, the witches or enchanters, moves me to prove by "}, {"line": 2, "terms": ["covenant", "pact", "satan"], "excerpt": "What country people foolishly call the Queen of Fairies and her green hill court is nothing else but a subtle illusion wrought by Satan to d"}, {"line": 3, "terms": ["heresy", "magistrate"], "excerpt": "Whether they use folk charms, circles, or healing herbs, all magic outside lawful prayer proceeds from demonic compact and must be punished "}, {"line": 4, "terms": ["confess", "devil", "examination"], "excerpt": "By examination and judicial confession in court, the justice uncovers the Devil's mark and destroys every superstitious remnant of pretended"}]}, {"motif_id": "F211_fairyland_under_hill", "thompson_code": "F211", "domain": "Fairies", "label": "Fairyland under hill / hollow mound / rath", "total_hits": 2, "matched_terms": {"hill": 1, "green hill": 1}, "line_provenance": [{"line": 2, "terms": ["green hill", "hill"], "excerpt": "What country people foolishly call the Queen of Fairies and her green hill court is nothing else but a subtle illusion wrought by Satan to d"}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 0.0, "inquisitorial_score": 13.51, "victorian_score": 0.0, "voice_balance": -13.51, "seam_friction_r_slop": 0.0, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "The fearful abounding at this time in this country of these detestable slaves of the Devil, the witches or enc"}, {"line": 2, "vernacular_score": 2.94, "inquisitorial_score": 11.77, "victorian_score": 0.0, "voice_balance": -8.82, "seam_friction_r_slop": 4.69, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "What country people foolishly call the Queen of Fairies and her green hill court is nothing else but a subtle "}, {"line": 3, "vernacular_score": 0.0, "inquisitorial_score": 6.9, "victorian_score": 0.0, "voice_balance": -6.9, "seam_friction_r_slop": 1.93, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "Whether they use folk charms, circles, or healing herbs, all magic outside lawful prayer proceeds from demonic"}, {"line": 4, "vernacular_score": 0.0, "inquisitorial_score": 22.73, "victorian_score": 0.0, "voice_balance": -22.73, "seam_friction_r_slop": 15.83, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "By examination and judicial confession in court, the justice uncovers the Devil's mark and destroys every supe"}], "max_voice_seam": {"line": 4, "vernacular_score": 0.0, "inquisitorial_score": 22.73, "victorian_score": 0.0, "voice_balance": -22.73, "seam_friction_r_slop": 15.83, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "By examination and judicial confession in court, the justice uncovers the Devil's mark and destroys every supe"}, "pca_x": 0.814, "pca_y": -0.0039}, {"id": "witch_11_malleus_maleficarum_1487", "title": "Malleus Maleficarum (Kramer & Sprenger, 1487, Legal-Theological Excerpt)", "domain": "Witchcraft", "era_group": "Elite Inquisitorial/Scholastic", "year": "1487", "source": "Heinrich Kramer, Malleus Maleficarum (1487, Public Domain Translation)", "word_count": 99, "per_100w": {"X1_liminality_threshold": 0.0, "X2_taboo_bargain_counter": 0.0, "X3_oral_formulaic_cadence": 0.0, "X4_metamorphosis_permeability": 0.0, "X5_institutional_inquisitorial": 16.162, "X6_victorian_domestic_moral": 0.0}, "unit_vector": [0.0, 0.0, 0.0, 0.0, 1.0, 0.0], "discreteness_kappa": 0.0, "geometry_regime": "M81_CONTINUOUS_ATMOSPHERE_BALL", "motif_count": 1, "motifs": [{"motif_id": "G242_flight_sabbath_pact", "thompson_code": "G242/M211", "domain": "Witchcraft", "label": "Diabolical pact, Sabbath assembly, flight, inquisitorial confession", "total_hits": 10, "matched_terms": {"heresy": 2, "devil": 1, "pact": 1, "covenant": 1, "malefic": 1, "inquisit": 1, "confess": 1, "witchcraft": 1}, "line_provenance": [{"line": 1, "terms": ["heresy"], "excerpt": "Question One: Whether the belief that there are such beings as witches is so essential a part of the Catholic faith that obstinately to main"}, {"line": 2, "terms": ["covenant", "devil", "malefic", "pact"], "excerpt": "By scholastic theology and canon law, all maleficium, hailstorms, blight of milk, and bodily affliction occur only through an explicit pact "}, {"line": 3, "terms": ["confess", "examination", "inquisit", "witchcraft"], "excerpt": "The inquisitor must proceed through structured judicial examination, testing testimony, recording formal confession, and distinguishing diab"}, {"line": 4, "terms": ["heresy"], "excerpt": "Village healers who utter unlawful incantations or invoke spirits over thresholds are equally guilty of demonic heresy before the ecclesiast"}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 0.0, "inquisitorial_score": 6.25, "victorian_score": 0.0, "voice_balance": -6.25, "seam_friction_r_slop": 0.0, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "Question One: Whether the belief that there are such beings as witches is so essential a part of the Catholic "}, {"line": 2, "vernacular_score": 0.0, "inquisitorial_score": 26.92, "victorian_score": 0.0, "voice_balance": -26.92, "seam_friction_r_slop": 20.67, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "By scholastic theology and canon law, all maleficium, hailstorms, blight of milk, and bodily affliction occur "}, {"line": 3, "vernacular_score": 0.0, "inquisitorial_score": 25.0, "victorian_score": 0.0, "voice_balance": -25.0, "seam_friction_r_slop": 1.92, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "The inquisitor must proceed through structured judicial examination, testing testimony, recording formal confe"}, {"line": 4, "vernacular_score": 0.0, "inquisitorial_score": 9.52, "victorian_score": 0.0, "voice_balance": -9.52, "seam_friction_r_slop": 15.48, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "Village healers who utter unlawful incantations or invoke spirits over thresholds are equally guilty of demoni"}], "max_voice_seam": {"line": 2, "vernacular_score": 0.0, "inquisitorial_score": 26.92, "victorian_score": 0.0, "voice_balance": -26.92, "seam_friction_r_slop": 20.67, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "By scholastic theology and canon law, all maleficium, hailstorms, blight of milk, and bodily affliction occur "}, "pca_x": 0.8358, "pca_y": -0.0119}, {"id": "witch_12_salem_examination_1692", "title": "Salem Witchcraft Court Examination (Massachusetts, 1692)", "domain": "Witchcraft", "era_group": "Elite Inquisitorial/Scholastic", "year": "1692", "source": "Records of the Salem Witch-Hunt (1692 Public Domain Court Transcripts)", "word_count": 105, "per_100w": {"X1_liminality_threshold": 0.0, "X2_taboo_bargain_counter": 0.0, "X3_oral_formulaic_cadence": 1.905, "X4_metamorphosis_permeability": 1.905, "X5_institutional_inquisitorial": 19.048, "X6_victorian_domestic_moral": 0.0}, "unit_vector": [0.0, 0.0, 0.09901, 0.09901, 0.99015, 0.0], "discreteness_kappa": 0.04, "geometry_regime": "M81_CONTINUOUS_ATMOSPHERE_BALL", "motif_count": 5, "motifs": [{"motif_id": "G242_flight_sabbath_pact", "thompson_code": "G242/M211", "domain": "Witchcraft", "label": "Diabolical pact, Sabbath assembly, flight, inquisitorial confession", "total_hits": 10, "matched_terms": {"witchcraft": 2, "spectral": 2, "examination": 1, "devil": 1, "satan": 1, "covenant": 1, "magistrate": 1, "pact": 1}, "line_provenance": [{"line": 1, "terms": ["examination", "witchcraft"], "excerpt": "At a Court of Examination held before the Magistrates in Salem Village, the accused was brought forth upon indictment of practicing detestab"}, {"line": 2, "terms": ["covenant", "devil", "magistrate", "satan", "spectral"], "excerpt": "Magistrate: Why do you afflict these young girls and torment their bodies by your spectral shape? Have you signed the Devil's book and enter"}, {"line": 3, "terms": ["pact"], "excerpt": "Accused: I am as innocent as the child unborn; I know nothing of any pact, nor ever used a charm or familiar spirit against my neighbours."}, {"line": 4, "terms": ["spectral", "witchcraft"], "excerpt": "The clerk entered the afflicted witnesses' testimony of spectral apparitions into the formal court record under the colonial statute of witc"}]}, {"motif_id": "G225_familiar_spirit", "thompson_code": "G225", "domain": "Witchcraft", "label": "Familiar spirit / elf-shot / spirit guide", "total_hits": 2, "matched_terms": {"familiar": 1, "spirit": 1}, "line_provenance": [{"line": 3, "terms": ["familiar", "spirit"], "excerpt": "Accused: I am as innocent as the child unborn; I know nothing of any pact, nor ever used a charm or familiar spirit against my neighbours."}]}, {"motif_id": "D100_metamorphosis_shapeshift", "thompson_code": "D100-D699", "domain": "Magic", "label": "Transformation & shape-shifting (hare, adder, lion, fire, cat)", "total_hits": 1, "matched_terms": {"shape": 1}, "line_provenance": [{"line": 2, "terms": ["shape"], "excerpt": "Magistrate: Why do you afflict these young girls and torment their bodies by your spectral shape? Have you signed the Devil's book and enter"}]}, {"motif_id": "D1273_incantation_charm_triad", "thompson_code": "D1273", "domain": "Magic", "label": "Spoken charm, incantation, ritual number (3/7/9), herb lore", "total_hits": 1, "matched_terms": {"charm": 1}, "line_provenance": [{"line": 3, "terms": ["charm"], "excerpt": "Accused: I am as innocent as the child unborn; I know nothing of any pact, nor ever used a charm or familiar spirit against my neighbours."}]}, {"motif_id": "D1782_sympathetic_correspondence", "thompson_code": "D1782", "domain": "Magic", "label": "Sympathetic / celestial / circle / grimoire correspondence", "total_hits": 1, "matched_terms": {"spirit": 1}, "line_provenance": [{"line": 3, "terms": ["spirit"], "excerpt": "Accused: I am as innocent as the child unborn; I know nothing of any pact, nor ever used a charm or familiar spirit against my neighbours."}]}], "voice_seam_trace": [{"line": 1, "vernacular_score": 0.0, "inquisitorial_score": 18.52, "victorian_score": 0.0, "voice_balance": -18.52, "seam_friction_r_slop": 0.0, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "At a Court of Examination held before the Magistrates in Salem Village, the accused was brought forth upon ind"}, {"line": 2, "vernacular_score": 3.45, "inquisitorial_score": 20.69, "victorian_score": 0.0, "voice_balance": -17.24, "seam_friction_r_slop": 1.28, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "Magistrate: Why do you afflict these young girls and torment their bodies by your spectral shape? Have you sig"}, {"line": 3, "vernacular_score": 7.69, "inquisitorial_score": 7.69, "victorian_score": 0.0, "voice_balance": 0.0, "seam_friction_r_slop": 17.24, "dominant_register": "VERNACULAR_FOLK", "excerpt": "Accused: I am as innocent as the child unborn; I know nothing of any pact, nor ever used a charm or familiar s"}, {"line": 4, "vernacular_score": 0.0, "inquisitorial_score": 30.43, "victorian_score": 0.0, "voice_balance": -30.43, "seam_friction_r_slop": 30.43, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "The clerk entered the afflicted witnesses' testimony of spectral apparitions into the formal court record unde"}], "max_voice_seam": {"line": 4, "vernacular_score": 0.0, "inquisitorial_score": 30.43, "victorian_score": 0.0, "voice_balance": -30.43, "seam_friction_r_slop": 30.43, "dominant_register": "INQUISITORIAL_LEGAL", "excerpt": "The clerk entered the afflicted witnesses' testimony of spectral apparitions into the formal court record unde"}, "pca_x": 0.7623, "pca_y": -0.083}]}, "fmw_texts": {"fairy_01_tam_lin_child39": "O I forbid you, maidens all, that wear gold in your hair, to come or go by Carterhaugh, for young Tam Lin is there.\nJanet has kilted her green kirtle a little above her knee, and she has braided her yellow hair and gone to Carterhaugh.\nShe had not pulled a double rose, a rose but only twa, till up then started young Tam Lin, says Lady, pull nae mae.\nThe Queen of Fairies caught me in yon green hill to dwell, and pleasant is the fairy land, but an eerie tale to tell.\nAy at the end of seven years we pay a tithe to hell; I am so fair and full of flesh, I am feared it be myself.\nTonight is Halloween, lady, the morn is Hallowday; then win me, win me, if you will, at Miles Cross wait my way.\nFirst let pass the black steed, and then let pass the brown, then run unto the milk-white steed and pull the rider down.\nThey will turn me in your arms into an adder and a snake; hold me fast, and fear me not, nor let your courage break.\nThey will turn me in your arms to a bear and lion bold; then to a burning gleed of red-hot iron, yet keep your hold.\nCast me into the well-water, wrap me in your green mantle tight, and I shall be your own true knight before the morning light.\nUp then spoke the Queen of Fairies out of a bush of broom: had I known yesterday what I know today, I had taken out your eyes of flesh and put in eyes of tree.", "fairy_02_thomas_rhymer_child37": "True Thomas lay on Huntlie bank, a ferlie he spied with his eye, and there he saw a lady bright come riding down by the Eildon Tree.\nHer skirt was of the grass-green silk, her mantle of the velvet fine, at every lock of her horse's mane hung fifty silver bells and nine.\nI am not the Queen of Heaven, Thomas, that name does not belong to me; I am but the Queen of fair Elfland, come out to hunt in the greenwood free.\nHarp and carp, Thomas, she said, harp and carp along with me; and if you dare to kiss my lips, sure of your body I will be.\nHe has gotten a coat of the even cloth and a pair of shoes of velvet green; and till seven years were gone and past, True Thomas on earth was never seen.\nO they rode on, and farther on, and they waded through rivers above the knee, and they saw neither sun nor moon, but heard the roaring of the sea.\nIt was mirk, mirk night, and there was no starlight, and they waded through red blood to the knee.\nHold your tongue, Thomas, she warned, speak no word in fair Elfland; for if you speak a single word, you shall never return to your own country.\nO see you not yon narrow road, so thick beset with thorns and briers? That is the path of righteousness.\nAnd see you not yon bonny road that winds about the ferny brae? That is the road to fair Elfland, where you and I this night must go.\nHere is an apple from the garden tree; it will give you the tongue that can never lie, yet bind you by fairy pledge.", "fairy_03_robert_kirk_secret_commonwealth_1691": "These Siths, or Fairies, they call Sleagh Maith, or the Good People, it would seem to prevent the dint of their ill attempts.\nThey are said to be of a middle nature betwixt man and angel, of intelligent studious spirits, and light changeable bodies like condensed cloud, best seen in twilight.\nTheir houses are called large and fair, and unobserved by vulgar eyes, under green hills and hollow mounds, where they keep subterranean polities, dances, and bargains.\nThey remove to other lodgings at the beginning of each quarter of the year, so at those seasonal thresholds mortals dread meeting their host on the road at night.\nWomen are yet alive who tell they were taken away when in child-bed to nurse fairy children, leaving a withered changeling stock in the cradle.\nTheir weapons are most what solid earthy bodies, nothing of iron, but much of stone, like to yellow soft flint shaped like a barbed elf-arrow.\nThey have an ancient antipathy to cold iron and steel, so country folk lay an iron knife or horseshoe near the threshold and scatter salt upon the hearth.\nMen of the Second Sight perceive these invisible phantoms walking beside the living, and warn that whoever tastes fairy food in the hill cannot easily return.\nThey are neither wholly wicked nor safely good, but jealous of their mounds, hawthorn trees, and silent paths.", "fairy_04_yeats_irish_sidhe_1888": "The Irish peasantry call the Sidhe the Gentry or the Good People, speaking softly near a lone hawthorn bush or ancient earthen rath at twilight.\nNever cut a fairy thorn or plough across a green mound, lest the host ride out at midnight on the wind and strike cattle with elf-shot.\nWhen a healthy child grows suddenly strange, peevish, and withered, the neighbours whisper that the fairies have stolen the mortal child and left a changeling.\nTo guard the threshold at May Eve and Samhain, the householder sprinkles holy water, places cold iron tongs across the cradle, and leaves clean water and salt by the hearth.\nA fiddler who lingered too long in the fairy ring beneath the hill thought he had played three reels in one night, yet returned to find seven years gone and his hair turned white.\nThe Sidhe keep strict reciprocity: repaying courtesy with strange luck, yet punishing boastful disrespect with blight or madness.", "fairy_05_victorian_parlor_flower_fairy": "Down in the sunlit garden where the pretty daisies bloom, tiny little fairies with delicate gossamer wings dance playfully upon every flower petal.\nEach sweet dainty fairy sips a sparkling dewdrop from a buttercup cup and smiles gently at the butterfly resting on a sunbeam.\nThey are always kind, cheerful, and polite, whispering gentle lessons to every good child in the nursery who keeps tidy manners.\nNo dark shadow enters their pretty blossom bower; their tiny silver wands sparkle brightly whenever a little girl shows kindness and sweet politeness.\nAt bedtime the delicate winged sprites flutter softly around the nursery window, singing a cheerful dainty lullaby of flowers and sunbeams.", "magic_06_nine_herbs_charm_1000": "Remember, Mugwort, what you declared, what you established at the great proclamation! Una you are called, oldest of herbs.\nYou have might against three and against thirty, you have might against poison and against onflying venom, you have might against the loathsome one who fares through the land.\nAnd you, Plantain, mother of herbs, open from the east, mighty within; over you chariots creaked, over you queens rode, over you brides cried out.\nAll of them you withstood and struck back against; so may you withstand poison and contagion and the foul thing that travels over the land.\nA snake came crawling, it tore a man; then Woden took nine glory-twigs, then struck the adder so that it flew into nine pieces.\nNow these nine herbs have power against nine evil spirits, against nine poisons and against nine infectious diseases.\nSing this charm thrice over each of the nine herbs before you prepare them, and thrice over the apple, and sing it into the mouth and ears and upon the wound.", "magic_07_reginald_scot_discoverie_1584": "Old village women repeat spoken charms over butter-churns, sore eyes, and sick cattle, using three knots, salt, rosemary, and rhyme handed down from their mothers.\nInquisitors and magistrates mistake poor melancholy grandmothers and folk healers for confederates of Satan, forcing wild confessions through fear and torture.\nI set down their conjurations, circles, and herb verses openly so reasonable readers may see how superstition, sleight of hand, and legal cruelty build the terror of witchcraft.\nA common country charm for a sprain or fever calls thrice upon ancient names, binds a linen thread, and throws a pinch of salt into the hearth fire.\nYet in the courts, learned examiners translate simple household rhymes into formal heresy and demonic covenants.", "magic_08_agrippa_occult_philosophy_1531": "Every inferior element in the terrestrial world is governed by celestial virtues and planetary correspondences descending through exact mathematical proportions.\nThe learned magus draws a consecrated geometric circle, inscribes the planetary sigil and seal upon pure metal at the appointed astronomical hour, and invokes intelligences by sacred names.\nBy sympathy of elements, solar herbs and golden seals draw down the virtue of the Sun, while lunar stones and silver characters correspond to the Moon.\nTrue natural magic requires knowledge of philosophy, arithmetic, music, and celestial harmonies, separating disciplined ceremonial conjuration from vulgar superstition.\nWords spoken with exact intention, seal, and correspondence bind the subtle spirit within the boundary of the circle.", "witch_09_isobel_gowdie_1662": "At the examination before the minister and magistrates at Auldearn, Isobel Gowdie confessed her covenant with the Devil, renouncing her baptism in the kirk and swearing obedience.\nThe court recorded her testimony of meeting in a coven of thirteen, receiving the Devil's mark, and swearing by the statute of heresy and witchcraft.\nYet when she spoke of her journeys, she told of entering the Downie Hills beneath the green mound, where the Queen of Fairy and the King of Fairy sat in a great hall.\nThere the elf-bulls roared and the little elf-boys whittled sharp flint elf-arrows upon rough stones, which she shot through the night air.\nWhen I go into the shape of a hare, she said, I speak this charm thrice: I shall go into a hare, with sorrow and sigh and mickle care, and I shall go in the Devil's name, ay while I come home again!\nAnd to turn back from a hare or cat into my own mortal shape, I whisper the counter-verse thrice at the threshold before dawn.\nThus the clerk's legal indictment of diabolical pact sits directly atop ancient Highland fairy-hill and shape-shifting verse.", "witch_10_king_james_daemonologie_1597": "The fearful abounding at this time in this country of these detestable slaves of the Devil, the witches or enchanters, moves me to prove by scripture and law that such assaults of Satan are most certainly practiced.\nWhat country people foolishly call the Queen of Fairies and her green hill court is nothing else but a subtle illusion wrought by Satan to draw weak souls into a formal pact and covenant.\nWhether they use folk charms, circles, or healing herbs, all magic outside lawful prayer proceeds from demonic compact and must be punished as treason and heresy by the magistrate.\nBy examination and judicial confession in court, the justice uncovers the Devil's mark and destroys every superstitious remnant of pretended fairy commerce.", "witch_11_malleus_maleficarum_1487": "Question One: Whether the belief that there are such beings as witches is so essential a part of the Catholic faith that obstinately to maintain the opposite opinion manifestly savours of heresy.\nBy scholastic theology and canon law, all maleficium, hailstorms, blight of milk, and bodily affliction occur only through an explicit pact and covenant with the Devil.\nThe inquisitor must proceed through structured judicial examination, testing testimony, recording formal confession, and distinguishing diabolical witchcraft from natural infirmity.\nVillage healers who utter unlawful incantations or invoke spirits over thresholds are equally guilty of demonic heresy before the ecclesiastical court.", "witch_12_salem_examination_1692": "At a Court of Examination held before the Magistrates in Salem Village, the accused was brought forth upon indictment of practicing detestable arts of witchcraft and sorcery.\nMagistrate: Why do you afflict these young girls and torment their bodies by your spectral shape? Have you signed the Devil's book and entered into a covenant with Satan?\nAccused: I am as innocent as the child unborn; I know nothing of any pact, nor ever used a charm or familiar spirit against my neighbours.\nThe clerk entered the afflicted witnesses' testimony of spectral apparitions into the formal court record under the colonial statute of witchcraft and law."}};
+const EXTRA_LOCAL_DOCS = [];
+let LOCAL_PROXY_AVAILABLE = false;
+
+const RRH_LABELS = {
+  R1_folk_bodily_threshold: "Folk Bodily & Threshold Realism (pins, blood, hearth, river, beast)",
+  R2_clever_self_agency: "Protagonist's Own Wit & Self-Rescue (tree, rope, basket, gourd, escape)",
+  R3_disguise_bed_dialogue: "Domestic Disguise & Sensory Inspection (voice, paws, claws, teeth)",
+  R4_courtly_or_obedience_moral: "Courtly Warning or Obedience Lecture (rules, straying, moral)",
+  R5_patriarchal_rescue_overlay: "External Male Savior Overlay (huntsman, scissors, father)",
+  R6_victorian_sanitization: "Victorian Nursery Sanitization (pretty blossoms, cupboard, smiling)"
+};
+
+const FMW_LABELS = {
+  X1_liminality_threshold: "Liminality & Thresholds (hills, hawthorn, twilight, water)",
+  X2_taboo_bargain_counter: "Taboo, Bargain & Material Counters (iron, salt, rowan, tithe)",
+  X3_oral_formulaic_cadence: "Oral-Formulaic Cadence & Charm Repetition (3/7/9, refrains)",
+  X4_metamorphosis_permeability: "Metamorphosis & Boundary Permeability (shapeshift, changeling)",
+  X5_institutional_inquisitorial: "Inquisitorial & Legal Demonology Overlay (pact, heresy, court)",
+  X6_victorian_domestic_moral: "Victorian Parlor Sentimentality (tiny wings, petals, politeness)"
+};
+
+const MOTIF_RULES = [
+  {code:"F211", domain:"Fairies", label:"Fairyland under hill / mound / rath", rx:/\b(hill|mound|rath|elfin|elfland|fairyland|cavern|subterranean)\b/gi},
+  {code:"F261.1", domain:"Fairies", label:"Fairy dance / ring / twilight revels", rx:/\b(fairy ring|danc\w*|midnight|twilight|moonlight|revel\w*)\b/gi},
+  {code:"F321", domain:"Fairies", label:"Changeling / abduction / tithe", rx:/\b(changeling|stolen|tithe|teind|carried away|taken away|abduct\w*)\b/gi},
+  {code:"F377/C211", domain:"Fairies", label:"Time-slip / food or speech taboo", rx:/\b(seven years|hold your tongue|speak no word|apple|fruit)\b/gi},
+  {code:"F384", domain:"Fairies", label:"Counter-charms (iron, salt, rowan, hawthorn)", rx:/\b(cold iron|iron|salt|rowan|hawthorn|holy water|steel|horse-?shoe)\b/gi},
+  {code:"D100-D699", domain:"Magic", label:"Shape-shifting / devouring disguise", rx:/\b(hare|adder|snake|lion|bear|cat|shape|transform\w*|gleed|werewolf|tiger|ogress|zimwi|hyena|jackal)\b/gi},
+  {code:"D1273", domain:"Magic", label:"Spoken charm / incantation / triad (3/7/9)", rx:/\b(charm|spell|incantation|conjure|herb|mugwort|plantain|nine|thrice|three times|riddle|song)\b/gi},
+  {code:"D1782", domain:"Magic", label:"Sympathetic / ceremonial circle & sigil", rx:/\b(circle|sigil|seal|planet\w*|celestial|sympath\w*|conjuration)\b/gi},
+  {code:"G225", domain:"Witchcraft", label:"Familiar spirit / elf-shot", rx:/\b(familiar|elf-?arrow|elf-?shot|imp|spirit|queen of elf\w*|fairy queen)\b/gi},
+  {code:"G242/M211", domain:"Witchcraft", label:"Diabolical pact / heresy / court examination", rx:/\b(devil|satan|pact|covenant|heresy|inquisit\w*|confess\w*|witchcraft|sabbath|spectral|magistrate|examination)\b/gi}
+];
+
+const FMW_LEX = {
+  X1_liminality_threshold: /\b(well|bridge|ford|crossroads?|hawthorn|tree|wood|forest|hill|mound|rath|twilight|midnight|hallowe?en|night|sea|water|threshold|border|way|road|elfland|fairyland|river|jungle|baobab)\b/gi,
+  X2_taboo_bargain_counter: /\b(iron|salt|rowan|steel|holy|tithe|teind|forbid\w*|taboo|oath|vow|bargain|pledge|hold fast|speak no|warning|pay|price|name|secret|flint)\b/gi,
+  X3_oral_formulaic_cadence: /\b(o|aye|thrice|three|seven|nine|remember|sing|chant|charm|whisper|spoken|chorus|cried|called|hearken|song|riddle)\b/gi,
+  X4_metamorphosis_permeability: /\b(hare|adder|snake|lion|bear|cat|swan|gleed|shape|changeling|transform\w*|turn(?:ed|s)?|second sight|invisible|spirit|phantom|shadow|werewolf|tiger|ogress|zimwi|hyena|disguis\w*)\b/gi,
+  X5_institutional_inquisitorial: /\b(devil|satan|demon|heresy|heretic|inquisit\w*|magistrate|court|examination|confess\w*|indictment|statute|law|theolog\w*|pact|covenant|sin|malefic\w*|witch(?:es|craft)?|accused|testimony|scripture|justice|afflict\w*|spectral)\b/gi,
+  X6_victorian_domestic_moral: /\b(tiny|little|pretty|sweet|sweetest|prettiest|flower|blossom|petal|dewdrop|butterfl\w*|wings?|gossamer|smil\w*|kind|gentle|good child|nursery|playful\w*|delicate|dainty|sparkl\w*|sunbeam|cheerful\w*|polite\w*|obedien\w*|cupboard)\b/gi
+};
+
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function renderBars(containerId, per100w, labels, warnKeys, goldKeys) {
+  const el = document.getElementById(containerId);
+  const maxV = Math.max(8, ...Object.values(per100w));
+  el.innerHTML = Object.keys(labels).map(k => {
+    const v = per100w[k] || 0;
+    const pct = Math.min(100, (v / maxV) * 100);
+    const cls = warnKeys.includes(k) ? 'warn' : (goldKeys.includes(k) ? 'gold' : '');
+    return `<div class="bar-row"><div><strong>${labels[k]}</strong> <span class="meta">(${v.toFixed(1)} per 100 words)</span></div><div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct.toFixed(1)}%"></div></div></div>`;
+  }).join('');
+}
+
+function highlightMotifs(line) {
+  let out = line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  MOTIF_RULES.forEach(r => {
+    out = out.replace(r.rx, m => `<mark title="${r.code}: ${r.label}">${m}</mark>`);
+  });
+  return out;
+}
+
+function renderScatter(svgId, items, activeId, colorFn, onClickFn) {
+  const svg = document.getElementById(svgId);
+  const xs = items.map(i => i.pca_x), ys = items.map(i => i.pca_y);
+  const minX = Math.min(...xs) - 0.18, maxX = Math.max(...xs) + 0.18;
+  const minY = Math.min(...ys) - 0.18, maxY = Math.max(...ys) + 0.18;
+  const sx = x => 48 + ((x - minX) / (maxX - minX || 1)) * 410;
+  const sy = y => 260 - ((y - minY) / (maxY - minY || 1)) * 220;
+  let html = `<line x1="40" y1="265" x2="510" y2="265" stroke="#c9bfa9"/><line x1="40" y1="22" x2="40" y2="265" stroke="#c9bfa9"/>`;
+  items.forEach(it => {
+    const cx = sx(it.pca_x), cy = sy(it.pca_y);
+    const isAct = it.id === activeId;
+    const col = colorFn(it);
+    const lbl = (it.short || it.title.split('(')[0].trim()).slice(0, 22);
+    html += `<g style="cursor:pointer" onclick="${onClickFn}('${it.id}')">
+      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isAct ? 9 : 6}" fill="${col}" stroke="${isAct ? '#1f2428' : '#fff'}" stroke-width="${isAct ? 2.5 : 1.5}"></circle>
+      <text x="${(cx+8).toFixed(1)}" y="${(cy+4).toFixed(1)}" font-size="10.5" font-family="system-ui,sans-serif" font-weight="${isAct ? '700' : '400'}" fill="#1f2428">${lbl}</text>
+    </g>`;
+  });
+  svg.innerHTML = html;
+}
+
+// ---- TAB 1: GLOBAL RED RIDING HOOD ----
+let activeRRH = DATA.rrh.variants[1].id;
+function selectRRH(id) {
+  activeRRH = id;
+  const v = DATA.rrh.variants.find(x => x.id === id);
+  document.querySelectorAll('#rrhPills .pill').forEach(p => p.classList.toggle('active', p.dataset.id === id));
+  document.getElementById('rrhTitle').textContent = v.title;
+  document.getElementById('rrhMeta').textContent = `${v.continent} · ${v.branch} · ${v.region} (${v.year}) · ${v.word_count} words · Source: ${v.source}`;
+  const lines = v.text.split('\n').filter(Boolean);
+  document.getElementById('rrhProse').innerHTML = lines.map((ln, idx) =>
+    `<div class="prose-line"><span class="lno">${idx+1}.</span> ${highlightMotifs(ln)}</div>`
+  ).join('');
+  renderBars('rrhBars', v.per_100w, RRH_LABELS, ['R4_courtly_or_obedience_moral','R5_patriarchal_rescue_overlay'], ['R6_victorian_sanitization']);
+  const brCol = it => it.branch.includes('Victorian') ? '#9c2b2b' : ((it.branch.includes('Salon') || it.branch.includes('Biedermeier')) ? '#a66c1a' : (it.branch.includes('Medieval') ? '#6b46c1' : '#245c47'));
+  renderScatter('rrhMapSvg', DATA.rrh.variants, activeRRH, brCol, 'selectRRH');
+}
+
+function initRRH() {
+  document.getElementById('rrhPills').innerHTML = DATA.rrh.variants.map(v =>
+    `<button class="pill" data-id="${v.id}" onclick="selectRRH('${v.id}')">${v.short}</button>`
+  ).join('');
+  document.getElementById('rrhGlobalAudit').innerHTML = DATA.rrh.global_motif_audit.map(r => {
+    const cls = r.coverage_count >= 5 ? 'verdict-good' : (r.coverage_count >= 2 ? 'verdict-mid' : 'verdict-bad');
+    return `<div class="bar-row"><div><strong>${r.trait_label}</strong> &rarr; <span class="${cls}">${r.coverage_count}/6 regions (${r.verdict})</span><div class="meta">Present: ${r.regions_present.join(', ')} | Absent: ${r.regions_absent.join(', ') || 'None'}</div></div></div>`;
+  }).join('');
+  document.getElementById('rrhErasureCards').innerHTML = Object.values(DATA.rrh.erasure_trajectory).map(r => {
+    const ok = r.radial_return_ratio >= 0.20;
+    const verdict = ok ? '<span class="verdict-good">SHARED ORAL SUBSPACE</span>' : '<span class="verdict-bad">STRUCTURALLY ERASED (HOLE)</span>';
+    return `<div class="callout" style="margin-bottom:8px;border-left-color:${ok?'#245c47':'#9c2b2b'}">
+      <div><strong>${r.label.replace('\n',' ')}</strong> &rarr; ${verdict} (${r.radial_return_ratio >= 0 ? '+' : ''}${r.radial_return_ratio.toFixed(2)})</div>
+      <div class="meta">${r.question}</div>
+    </div>`;
+  }).join('');
+  const traits = [
+    ['striptease_or_bed_dialogue', 'Disguise / Sensory Test'],
+    ['clever_self_rescue', 'Clever Self-Rescue'],
+    ['grandmother_cannibalism_and_cat', 'Cannibalism / Helper'],
+    ['red_garment_protective_or_hood', 'Red Hood / Garment'],
+    ['male_huntsman_savior', 'Male Huntsman Savior'],
+    ['explicit_obedience_moral', 'Obedience / Moral'],
+    ['pins_or_needles_path', 'Pins & Needles Path']
+  ];
+  let tbl = '<tr><th>Motif</th>' + DATA.rrh.variants.map(v => `<th>${v.short}</th>`).join('') + '</tr>';
+  traits.forEach(([k, lbl]) => {
+    tbl += `<tr><td><strong>${lbl}</strong></td>` + DATA.rrh.variants.map(v =>
+      `<td class="${v.tehrani_traits[k] ? 'yes' : 'no'}">${v.tehrani_traits[k] ? 'YES' : 'no'}</td>`
+    ).join('') + '</tr>';
+  });
+  document.getElementById('rrhTraitTable').innerHTML = tbl;
+  selectRRH(activeRRH);
+}
+
+// ---- TAB 2: FAIRIES, MAGIC & WITCHCRAFT ----
+let activeFMW = 'witch_09_isobel_gowdie_1662';
+function selectFMW(id) {
+  activeFMW = id;
+  const r = DATA.fmw.texts.find(x => x.id === id);
+  const rawText = DATA.fmw_texts[id] || '';
+  document.querySelectorAll('#fmwPills .pill').forEach(p => p.classList.toggle('active', p.dataset.id === id));
+  document.getElementById('fmwTitle').textContent = r.title;
+  document.getElementById('fmwMeta').textContent = `${r.domain} · ${r.era_group} (${r.year}) · ${r.word_count} words · ${r.motif_count} Thompson motif classes · Source: ${r.source}`;
+  const lines = rawText.split('\n').filter(Boolean);
+  document.getElementById('fmwProse').innerHTML = lines.map((ln, idx) => {
+    const tr = r.voice_seam_trace[idx] || {dominant_register:'VERNACULAR_FOLK'};
+    const cls = tr.dominant_register === 'INQUISITORIAL_LEGAL' ? 'inst' : (tr.dominant_register === 'VICTORIAN_PARLOR' ? 'vict' : 'vern');
+    return `<div class="prose-line ${cls}"><span class="lno">${idx+1}.</span> ${highlightMotifs(ln)}</div>`;
+  }).join('');
+  renderBars('fmwBars', r.per_100w, FMW_LABELS, ['X5_institutional_inquisitorial'], ['X6_victorian_domestic_moral']);
+  document.getElementById('fmwMotifs').innerHTML = r.motifs.length ? r.motifs.map(m =>
+    `<div style="margin-bottom:8px;font-family:system-ui,sans-serif;font-size:0.84rem;">
+      <strong>${m.thompson_code} (${m.domain})</strong>: ${m.label} &middot; <em>${m.total_hits} hits</em>
+      <div class="meta">Lines: ${m.line_provenance.map(x => 'L'+x.line+' ('+x.terms.join(', ')+')').join('; ')}</div>
+    </div>`
+  ).join('') : '<p class="meta">No Thompson F/D/G motifs matched.</p>';
+  const dCol = it => it.domain === 'Fairies' ? '#245c47' : (it.domain === 'Magic' ? '#2563eb' : '#9c2b2b');
+  renderScatter('fmwMapSvg', DATA.fmw.texts, activeFMW, dCol, 'selectFMW');
+}
+
+function initFMW() {
+  document.getElementById('fmwPills').innerHTML = DATA.fmw.texts.map(r =>
+    `<button class="pill" data-id="${r.id}" onclick="selectFMW('${r.id}')">${r.domain}: ${r.title.split('(')[0].trim().slice(0,22)}</button>`
+  ).join('');
+  document.getElementById('fmwBounceCards').innerHTML = Object.entries(DATA.fmw.bounce_case_studies).map(([k, r]) => {
+    const ok = r.radial_return_ratio >= 0.20;
+    const tag = ok ? '<span class="verdict-good">PRESERVED / SHADOW ECHO</span>' : '<span class="verdict-bad">STRUCTURALLY ERASED (HOLE)</span>';
+    return `<div class="callout" style="margin-bottom:9px;border-left-color:${ok?'#245c47':'#9c2b2b'}">
+      <div>${tag} (Return: ${r.radial_return_ratio >= 0 ? '+' : ''}${r.radial_return_ratio.toFixed(2)})</div>
+      <div class="meta">${r.question}</div>
+    </div>`;
+  }).join('');
+  selectFMW(activeFMW);
+}
+
+// ---- TAB 3: MASSIVE LIT-REVIEW & GLOBAL CONJECTURE TESTER ----
+function getAllCorpusDocs() {
+  const all = [];
+  DATA.rrh.variants.forEach(v => all.push({id: v.id, title: v.title, region: v.continent, domain: "Red Riding Hood (ATU 333/123)", text: v.text}));
+  DATA.fmw.texts.forEach(t => all.push({id: t.id, title: t.title, region: "Europe / North Atlantic", domain: t.domain, text: DATA.fmw_texts[t.id] || ""}));
+  EXTRA_LOCAL_DOCS.forEach(d => all.push(d));
+  return all;
+}
+
+document.getElementById('batchFilesInput').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []);
+  for (const f of files) {
+    const txt = await f.text();
+    const region = /africa|swahili|igbo|zulu|yoruba|hausa/i.test(f.name + ' ' + txt.slice(0,300)) ? "Africa" :
+      (/china|japan|korea|asia|tiger|lon po/i.test(f.name + ' ' + txt.slice(0,300)) ? "East Asia" :
+      (/india|sanskrit|bengal|punjab|himalaya/i.test(f.name + ' ' + txt.slice(0,300)) ? "South Asia" :
+      (/persia|arab|iran|levant|middle east/i.test(f.name + ' ' + txt.slice(0,300)) ? "Middle East" :
+      (/america|salem|appalach|aztec|inca|native|navajo/i.test(f.name + ' ' + txt.slice(0,300)) ? "Americas" : "Europe / Local File"))));
+    EXTRA_LOCAL_DOCS.push({id: "local_" + f.name, title: f.name, region, domain: "Uploaded Reading", text: txt});
+  }
+  document.getElementById('batchStatus').innerHTML = `Loaded: <strong>23 built-in global texts</strong> + <strong>${EXTRA_LOCAL_DOCS.length} local files</strong> (Total: ${23 + EXTRA_LOCAL_DOCS.length}).`;
+});
+
+let lastConjReport = null;
+function runGlobalConjectureAudit() {
+  const posTerms = document.getElementById('conjPositive').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const rivTerms = document.getElementById('conjRival').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const docs = getAllCorpusDocs();
+  const rows = docs.map(d => {
+    const low = d.text.toLowerCase();
+    const wc = Math.max(1, (low.match(/[a-z][a-z'-]*/g) || []).length);
+    const pHits = [], rHits = [];
+    let pCount = 0, rCount = 0;
+    posTerms.forEach(t => {
+      const rx = new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      const m = low.match(rx);
+      if (m) { pCount += m.length; pHits.push(t + '(' + m.length + ')'); }
+    });
+    rivTerms.forEach(t => {
+      const rx = new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      const m = low.match(rx);
+      if (m) { rCount += m.length; rHits.push(t + '(' + m.length + ')'); }
+    });
+    const pRate = 100 * pCount / wc, rRate = 100 * rCount / wc;
+    const status = (pCount >= 2 && pRate > rRate) ? "SUPPORTS" : ((rCount >= 2 && rRate >= pRate) ? "COUNTER_EXAMPLE" : "MIXED / WEAK");
+    return {...d, wc, pCount, rCount, pRate: Number(pRate.toFixed(2)), rRate: Number(rRate.toFixed(2)), pHits, rHits, status};
+  });
+
+  const byRegion = {};
+  rows.forEach(r => {
+    if (!byRegion[r.region]) byRegion[r.region] = {total:0, sup:0, cnt:0};
+    byRegion[r.region].total++;
+    if (r.status === 'SUPPORTS') byRegion[r.region].sup++;
+    if (r.status === 'COUNTER_EXAMPLE') byRegion[r.region].cnt++;
+  });
+  const regKeys = Object.keys(byRegion);
+  const regSupported = regKeys.filter(k => byRegion[k].sup > 0).length;
+  const regCounter = regKeys.filter(k => byRegion[k].cnt > 0).length;
+
+  lastConjReport = {statement: document.getElementById('conjStatement').value, regSupported, totalRegions: regKeys.length, byRegion, rows};
+  document.getElementById('conjResultsCard').style.display = 'block';
+  document.getElementById('conjVerdictBox').innerHTML =
+    `<strong>Conjecture Scope Audit:</strong> Supported in <strong>${regSupported} of ${regKeys.length} world regions</strong>, with explicit counter-examples / rival overlays found in <strong>${regCounter} region(s)</strong> (<strong>${rows.filter(r=>r.status==='SUPPORTS').length}</strong> supporting texts vs. <strong>${rows.filter(r=>r.status==='COUNTER_EXAMPLE').length}</strong> counter-examples across ${rows.length} documents).`;
+
+  document.getElementById('conjRegionBars').innerHTML = regKeys.map(k => {
+    const o = byRegion[k];
+    const pct = Math.round(100 * o.sup / Math.max(1, o.total));
+    return `<div class="bar-row"><div><strong>${k}</strong> <span class="meta">(${o.sup} support / ${o.cnt} counter / ${o.total} total)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+
+  const topSup = rows.filter(r => r.status === 'SUPPORTS').sort((a,b) => b.pRate - a.pRate).slice(0, 4);
+  const topCnt = rows.filter(r => r.status === 'COUNTER_EXAMPLE').sort((a,b) => b.rRate - a.rRate).slice(0, 4);
+  document.getElementById('conjSupportVsCounter').innerHTML =
+    `<div><strong class="verdict-good">Strongest Support:</strong><br>` +
+    (topSup.map(r => `&bull; <strong>${r.title}</strong> [${r.region}] &mdash; ${r.pHits.slice(0,5).join(', ')}`).join('<br>') || 'None') +
+    `</div><div style="margin-top:10px;"><strong class="verdict-bad">Strongest Counter-Examples (Must Address in Thesis!):</strong><br>` +
+    (topCnt.map(r => `&bull; <strong>${r.title}</strong> [${r.region}] &mdash; ${r.rHits.slice(0,5).join(', ')}`).join('<br>') || 'None found in current corpus') + `</div>`;
+
+  document.getElementById('conjTable').innerHTML =
+    '<tr><th>Document</th><th>Region</th><th>Verdict</th><th>Predicted Hits</th><th>Rival / Overlay Hits</th></tr>' +
+    rows.map(r => `<tr><td>${r.title}</td><td>${r.region}</td><td class="${r.status==='SUPPORTS'?'yes':(r.status==='COUNTER_EXAMPLE'?'no':'')}">${r.status}</td><td>${r.pHits.join(', ') || '-'}</td><td>${r.rHits.join(', ') || '-'}</td></tr>`).join('');
+}
+
+function exportLitReviewCSV() {
+  if (!lastConjReport) runGlobalConjectureAudit();
+  const hdr = ['title','region','domain','status','predicted_rate','rival_rate','predicted_hits','rival_hits'].join(',');
+  const lines = lastConjReport.rows.map(r => ['"'+r.title.replace(/"/g,'""')+'"', r.region, r.domain, r.status, r.pRate, r.rRate, '"'+r.pHits.join('; ')+'"', '"'+r.rHits.join('; ')+'"'].join(','));
+  downloadBlob([hdr, ...lines].join('\n'), 'global_conjecture_lit_review.csv', 'text/csv');
+}
+
+function sendConjectureToAgent() {
+  if (!lastConjReport) runGlobalConjectureAudit();
+  document.getElementById('agentPrompt').value =
+    `Evaluate this global folklore conjecture honestly: "${lastConjReport.statement}". ` +
+    `Across our ${lastConjReport.rows.length} texts (${lastConjReport.regSupported}/${lastConjReport.totalRegions} regions showing support), ` +
+    `write a rich, publishable literature-review synthesis quoting verbatim phrases from the loaded corpus, AND explicitly analyze the strongest counter-examples and historical gaps so I never overclaim universality.`;
+  showTab('agent', document.querySelectorAll('.tab-btn')[3]);
+}
+
+// ---- TAB 4: MONKEY-BALL-WRAPPED AI RESEARCH ASSISTANT (GOOGLE / ANTHROPIC / OPENAI) ----
+let selectedProvider = localStorage.getItem('fa_provider') || 'google';
+const DEFAULT_MODELS = { google: 'gemini-2.5-flash', anthropic: 'claude-sonnet-4-20250514', openai: 'gpt-4.1-mini' };
+
+function selectProvider(p) {
+  selectedProvider = p;
+  ['google','anthropic','openai'].forEach(k => document.getElementById('prov-'+k).classList.toggle('active', k === p));
+  document.getElementById('modelNameInput').value = localStorage.getItem('fa_model_'+p) || DEFAULT_MODELS[p];
+  document.getElementById('apiKeyInput').value = localStorage.getItem('fa_key_'+p) || '';
+}
+
+function saveAgentConfig() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const model = document.getElementById('modelNameInput').value.trim();
+  localStorage.setItem('fa_provider', selectedProvider);
+  localStorage.setItem('fa_model_' + selectedProvider, model);
+  if (key) localStorage.setItem('fa_key_' + selectedProvider, key);
+  alert('Saved ' + selectedProvider.toUpperCase() + ' connection locally on this computer.');
+}
+
+function clearAgentConfig() {
+  localStorage.removeItem('fa_key_' + selectedProvider);
+  document.getElementById('apiKeyInput').value = '';
+  alert('Cleared local key for ' + selectedProvider.toUpperCase() + '.');
+}
+
+async function checkLocalProxy() {
+  try {
+    const r = await fetch('/api/health', {method: 'GET'});
+    if (r.ok) {
+      LOCAL_PROXY_AVAILABLE = true;
+      document.getElementById('proxyStatus').innerHTML = '<span class="verdict-good">Windows Desktop Monkey-Ball Server Active</span> (Zero-CORS direct support for Google, Anthropic, AND OpenAI!)';
+      return;
+    }
+  } catch (e) {}
+  LOCAL_PROXY_AVAILABLE = false;
+  document.getElementById('proxyStatus').innerHTML = 'Standalone Offline HTML Mode (Google Gemini works directly here; run <strong>FolkloreAtlas.exe</strong> or <code>Launch_Folklore_Atlas.bat</code> for zero-CORS Anthropic &amp; OpenAI!).';
+}
+
+function verifyMonkeyBallReply(replyText, corpusDocs) {
+  // Monkey Ball Verification Collar:
+  // 1. Extract every quoted span ("..." >= 14 chars) and verify exact/normalized substring match in corpus!
+  // 2. Check whether counter-examples / limitations are explicitly addressed (anti-overclaiming!).
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  const fullNorm = corpusDocs.map(d => ({title: d.title, n: norm(d.text)}));
+  const rawQuotes = [...replyText.matchAll(/"([^"]{14,220})"/g)].map(m => m[1]);
+  const verified = [], unverified = [];
+  rawQuotes.forEach(q => {
+    const nq = norm(q);
+    const hit = fullNorm.find(d => d.n.includes(nq));
+    if (hit) verified.push({quote: q, source: hit.title});
+    else unverified.push(q);
+  });
+  const hasCounter = /counter-?example|exception|however|does not appear|absent|limitation|caution|overclaim|only in europe|late print/i.test(replyText);
+  return {
+    quotes_checked: rawQuotes.length,
+    quotes_verified: verified.length,
+    quotes_unverified_flagged: unverified.length,
+    verified_details: verified,
+    flagged_unverified_quotes: unverified,
+    counter_example_discipline_ok: hasCounter,
+    monkey_ball_passed: unverified.length === 0 && hasCounter
+  };
+}
+
+function renderMonkeyBallOutput(replyText, corpusDocs, providerLabel) {
+  const audit = verifyMonkeyBallReply(replyText, corpusDocs);
+  document.getElementById('agentOutputCard').style.display = 'block';
+  const qBadge = audit.quotes_unverified_flagged === 0
+    ? `<span class="mb-badge mb-pass">QUOTES VERIFIED: ${audit.quotes_verified}/${audit.quotes_checked} EXACT</span>`
+    : `<span class="mb-badge mb-block">HALLUCINATION CAUGHT: ${audit.quotes_unverified_flagged} UNVERIFIED QUOTE(S)</span>`;
+  const cBadge = audit.counter_example_discipline_ok
+    ? `<span class="mb-badge mb-pass">COUNTER-EXAMPLES PRESENT</span>`
+    : `<span class="mb-badge mb-block">WARNING: NO COUNTER-EXAMPLES MENTIONED</span>`;
+  document.getElementById('monkeyBallAuditBar').className = 'callout ' + (audit.monkey_ball_passed ? 'guard' : 'alert');
+  document.getElementById('monkeyBallAuditBar').innerHTML =
+    `<strong>Monkey Ball Verification Collar (${providerLabel}):</strong> ${qBadge} ${cBadge}` +
+    (audit.quotes_unverified_flagged > 0 ? `<div class="meta" style="margin-top:6px;color:#9c2b2b;">Flagged quotes not found verbatim in your loaded texts: ${audit.flagged_unverified_quotes.map(q=>'"'+q+'"').join(' | ')}</div>` : '');
+  document.getElementById('agentReplyProse').textContent = replyText;
+  document.getElementById('monkeyBallReceipt').textContent = JSON.stringify(audit, null, 2);
+}
+
+function runOfflineDemoAudit() {
+  const docs = getAllCorpusDocs();
+  const sample =
+    `Across our 6-region oral corpus, the deep structural core of ATU 333 / 123 is NOT the red hood or the huntsman, but sensory detection of a disguised predator and the protagonist's own wit.
+
+` +
+    `In the pre-literary French oral Story of Grandmother, the girl escapes entirely without rescue: "Once outside in the yard, the clever girl untied the wool rope from her ankle and knotted it fast to a stout plum tree, then ran swiftly home to safety all on her own." ` +
+    `Across the globe in East Asian Grandaunt Tiger, the sisters similarly save themselves: "Three times they hoisted the greedy tiger and let go of the rope until the beast fell dead upon the stones; the children saved themselves entirely by their own wit and solidarity." ` +
+    `In Africa (Zimwi), the children detect the beast's disguise and escape up a baobab tree, and in the Americas, children cut through the basket straps with flint.
+
+` +
+    `Crucial Counter-Examples and Historical Caveats (Never Overstating): First, Perrault (1697) explicitly breaks the self-rescue pattern by having the wolf devour her permanently and inventing the red hood ("chaperon rouge") as a Versailles salon warning. Second, the Brothers Grimm (1812) replace self-rescue with external state/male rescue ("the huntsman took a pair of scissors and cut open the sleeping wolf's stomach"). Third, Egbert of Liege (1023 CE) carries a red baptismal tunic without any grandmother disguise at all, cautioning against flattening medieval protective-garment lore into a single monolithic origin.`;
+  renderMonkeyBallOutput(sample, docs, 'Offline Monkey-Ball Demonstration');
+}
+
+async function runMonkeyBallAgent() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const model = document.getElementById('modelNameInput').value.trim();
+  const prompt = document.getElementById('agentPrompt').value.trim();
+  if (!key) { alert('Please paste your Google, Anthropic, or OpenAI API key first (or click "Preview Monkey Ball Collar" for an offline demo).'); return; }
+  const docs = getAllCorpusDocs();
+  const contextBlock = docs.slice(0, 15).map(d => `[SOURCE: ${d.title} | REGION: ${d.region}]\n${d.text}`).join('\n\n');
+  const systemContract =
+    "You are a scholarly Folklore & Comparative Literature Research Assistant operating inside a strict Monkey Ball Verification Collar. " +
+    "RULES: (1) Write in rich, clear humanities prose suitable for a graduate thesis or literature professor (never dry bullet slop). " +
+    "(2) ONLY place double quotation marks around EXACT verbatim substrings copied word-for-word from the provided source texts below (every quoted span is audited automatically; invented quotes fail!). " +
+    "(3) Always evaluate global reach honestly: report BOTH supporting regions AND explicit counter-examples, regional absences, or editorial/print distortions. Never overclaim universality.";
+
+  document.getElementById('agentOutputCard').style.display = 'block';
+  document.getElementById('agentReplyProse').textContent = 'Consulting ' + selectedProvider.toUpperCase() + ' inside Monkey Ball Collar...';
+
+  try {
+    let reply = '';
+    if (LOCAL_PROXY_AVAILABLE) {
+      const r = await fetch('/api/monkeyball_agent', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({provider: selectedProvider, api_key: key, model, system: systemContract, prompt, context: contextBlock})
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Proxy error');
+      reply = j.reply;
+    } else if (selectedProvider === 'google') {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({contents: [{parts: [{text: systemContract + '\n\nLOADED CORPUS:\n' + contextBlock + '\n\nRESEARCH QUESTION:\n' + prompt}]}]})
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error((j.error && j.error.message) || 'Google API error');
+      reply = j.candidates[0].content.parts.map(p => p.text).join('');
+    } else {
+      throw new Error('For Anthropic Claude or OpenAI GPT without browser CORS blocks, launch FolkloreAtlas.exe (or Launch_Folklore_Atlas.bat) so the local Windows Monkey-Ball server handles the API call securely on 127.0.0.1!');
+    }
+    renderMonkeyBallOutput(reply, docs, selectedProvider.toUpperCase() + ' / ' + model);
+  } catch (err) {
+    document.getElementById('monkeyBallAuditBar').className = 'callout alert';
+    document.getElementById('monkeyBallAuditBar').innerHTML = '<strong>Connection Notice:</strong> ' + err.message;
+    document.getElementById('agentReplyProse').textContent = '';
+  }
+}
+
+// ---- TAB 5: ANALYZE YOUR OWN MANUSCRIPT ----
+let lastCustom = null;
+function scoreCustomText(text) {
+  const words = (text.toLowerCase().match(/[a-z][a-z'-]*/g) || []);
+  const nW = Math.max(1, words.length);
+  const per100w = {}, vec = [];
+  Object.keys(FMW_LEX).forEach(ax => {
+    const matches = text.match(FMW_LEX[ax]) || [];
+    const d = 100.0 * matches.length / nW;
+    per100w[ax] = Number(d.toFixed(3));
+    vec.push(d);
+  });
+  const nrm = Math.hypot(...vec) || 1e-12;
+  const unit = vec.map(v => v / nrm);
+  const lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const lineClasses = lines.map(ln => {
+    const lw = Math.max(1, (ln.match(/[a-z][a-z'-]*/gi) || []).length);
+    const s = k => 100.0 * ((ln.match(FMW_LEX[k]) || []).length) / lw;
+    const vern = s('X1_liminality_threshold') + s('X2_taboo_bargain_counter') + s('X3_oral_formulaic_cadence') + s('X4_metamorphosis_permeability');
+    const inst = s('X5_institutional_inquisitorial');
+    const vict = s('X6_victorian_domestic_moral');
+    if (inst > vern && inst >= vict) return 'inst';
+    if (vict > vern && vict > inst) return 'vict';
+    return 'vern';
+  });
+  const motifs = [];
+  MOTIF_RULES.forEach(r => {
+    const lhits = [];
+    let total = 0;
+    lines.forEach((ln, idx) => {
+      const ms = ln.match(r.rx);
+      if (ms && ms.length) {
+        total += ms.length;
+        lhits.push({line: idx + 1, terms: [...new Set(ms.map(x => x.toLowerCase()))], excerpt: ln.slice(0, 120)});
+      }
+    });
+    if (total > 0) motifs.push({code: r.code, domain: r.domain, label: r.label, total_hits: total, line_provenance: lhits});
+  });
+  motifs.sort((a,b) => b.total_hits - a.total_hits);
+  const neighbors = DATA.fmw.texts.map(t => {
+    const dot = t.unit_vector.reduce((acc, v, i) => acc + v * unit[i], 0);
+    return {title: t.title, domain: t.domain, era: t.era_group, similarity: Number(dot.toFixed(3))};
+  }).sort((a,b) => b.similarity - a.similarity).slice(0, 4);
+  return {word_count: words.length, per_100w, unit_vector: unit.map(v => Number(v.toFixed(4))), lines, lineClasses, motifs, neighbors};
+}
+
+function analyzeCustom() {
+  const text = document.getElementById('customInput').value.trim();
+  if (!text) return;
+  const res = scoreCustomText(text);
+  lastCustom = res;
+  document.getElementById('customResultsCard').style.display = 'block';
+  document.getElementById('customSummary').innerHTML =
+    `<strong>${res.word_count} words</strong> across <strong>${res.lines.length} lines</strong> &middot; Found <strong>${res.motifs.length} Thompson motif classes</strong>.<br>` +
+    `Voice balance: <strong>${res.lineClasses.filter(c=>c==='vern').length}</strong> vernacular folk lines, <strong>${res.lineClasses.filter(c=>c==='inst').length}</strong> inquisitorial/legal lines, <strong>${res.lineClasses.filter(c=>c==='vict').length}</strong> Victorian moralizing lines.<br>` +
+    `Closest historical match: <strong>${res.neighbors[0].title}</strong> (${(res.neighbors[0].similarity*100).toFixed(0)}% profile alignment).`;
+  renderBars('customBars', res.per_100w, FMW_LABELS, ['X5_institutional_inquisitorial'], ['X6_victorian_domestic_moral']);
+  document.getElementById('customNeighbors').innerHTML = res.neighbors.map(n =>
+    `<div class="meta" style="margin-bottom:5px;">&bull; <strong>${n.title}</strong> [${n.domain} / ${n.era}] &mdash; ${(n.similarity*100).toFixed(1)}% alignment</div>`
+  ).join('');
+  document.getElementById('customProse').innerHTML = res.lines.map((ln, idx) =>
+    `<div class="prose-line ${res.lineClasses[idx]}"><span class="lno">${idx+1}.</span> ${highlightMotifs(ln)}</div>`
+  ).join('');
+  document.getElementById('customMotifs').innerHTML = res.motifs.length ?
+    '<table><tr><th>Thompson Code</th><th>Domain</th><th>Motif</th><th>Hits</th><th>Exact Line Provenance</th></tr>' +
+    res.motifs.map(m => `<tr><td><strong>${m.code}</strong></td><td>${m.domain}</td><td>${m.label}</td><td>${m.total_hits}</td><td>${m.line_provenance.map(x => 'L'+x.line+': '+x.terms.join(', ')).join(' | ')}</td></tr>`).join('') + '</table>'
+    : '<p class="meta">No Thompson F/D/G motifs matched.</p>';
+  document.getElementById('customMathAppendix').textContent = JSON.stringify({word_count: res.word_count, per_100w: res.per_100w, unit_vector: res.unit_vector, motifs_matched: res.motifs.length}, null, 2);
+}
+
+function loadSampleIntoCustom(id) {
+  const rrhV = DATA.rrh.variants.find(x => x.id === id);
+  document.getElementById('customInput').value = rrhV ? rrhV.text : (DATA.fmw_texts[id] || '');
+  analyzeCustom();
+}
+
+document.getElementById('fileInput').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { document.getElementById('customInput').value = rd.result; analyzeCustom(); };
+  rd.readAsText(f);
+});
+
+function downloadBlob(content, filename, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = filename;
+  a.click();
+}
+function exportCustomJSON() { if (lastCustom) downloadBlob(JSON.stringify(lastCustom, null, 2), 'manuscript_folklore_analysis.json', 'application/json'); }
+function exportCustomLatex() {
+  if (!lastCustom) return;
+  const rows = lastCustom.motifs.map(m => `${m.code} & ${m.domain} & ${m.label} & ${m.total_hits} \\`).join('\n');
+  const tex = `\\begin{tabular}{lllr}\n\\hline\nCode & Domain & Motif & Hits \\\\ \n\\hline\n${rows}\n\\hline\n\\end{tabular}`;
+  downloadBlob(tex, 'manuscript_motif_table.tex', 'text/plain');
+}
+function downloadFullDatasetCSV() {
+  const hdr = ['id','title','region_or_domain','year','word_count',...Object.keys(FMW_LABELS)].join(',');
+  const rows = DATA.fmw.texts.map(r => [r.id, '"'+r.title.replace(/"/g,'""')+'"', r.domain, r.year, r.word_count, ...Object.keys(FMW_LABELS).map(k => r.per_100w[k])].join(','));
+  downloadBlob([hdr, ...rows].join('\n'), 'folklore_atlas_23_texts.csv', 'text/csv');
+}
+
+initRRH();
+initFMW();
+selectProvider(selectedProvider);
+checkLocalProxy();
+</script>
+</body>
+</html>

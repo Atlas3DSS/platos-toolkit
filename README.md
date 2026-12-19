@@ -1,0 +1,60 @@
+# Plato's Toolkit
+
+Open Apache-2.0 collection of verifiable atomic geometry, acoustic physics, routing, and comparative literature tools built by **Atlas Research / Monkey Alignment**, alongside a living catalog of every upstream open tool, paper, and historical prior art (1523 to 2026) that inspired or informed our work.
+
+**Live Portal:** [atlas3dss.github.io/platos-toolkit](https://atlas3dss.github.io/platos-toolkit/) | **Main Lab:** [monkeyalignment.com](https://monkeyalignment.com/) | **Interactive Audio Lab:** [Plato's Phonograph](https://monkeyalignment.com/platos-phonograph/)
+
+## Core Principle: Thank, Break, Observe, Remake from Atomic Parts
+
+We do not clone black-box systems or hide upstream lineage. For every external paper, repository, or historical framework we study, we record the exact source and license in [UPSTREAM_INSPIRATIONS.md](UPSTREAM_INSPIRATIONS.md), identify what genuinely works, document where its assumptions hit physical or geometric limits, and remake only the minimal patent-free atomic elements needed for our own open tools.
+
+## The Plato Family of Repositories
+
+| Project | Role | License | Live / Source |
+|---|---|---|---|
+| **Plato's Toolkit** *(this repo)* | Pinnable hub of standalone atomic tools, verifiable scripts, Windows offline workbench, and upstream inspiration index | Apache-2.0 | [GitHub](https://github.com/Atlas3DSS/platos-toolkit) |
+| **Plato's Phonograph** | Interactive speech-geometry, blind script, and lossless 48 kHz historical audio lab (85 items, 66 lossless FLACs) | Apache-2.0 (code) | [Live Lab](https://monkeyalignment.com/platos-phonograph/) / [GitHub](https://github.com/Atlas3DSS/platos-phonograph) |
+| **Plato's Flashlight** | Frozen representation-geometry probes and interactive steering/manifold workbench | Apache-2.0 | [Live Lab](https://monkeyalignment.com/platos-phonograph/flashlight/) / [GitHub](https://github.com/Atlas3DSS/platos-flashlight) |
+| **Plato's Key (SwiGLU Pullback)** | Exact geometric pullback probes across gated MLP layers | Apache-2.0 | [GitHub](https://github.com/Atlas3DSS/platos-key-swiglu-pullback) |
+| **Ancient Fable Songs & Ledger Showcase** | License-isolated `CC BY-NC 4.0` audio/cinema host streaming on demand to Plato's Phonograph (attributing `m-a-p/YuE2-3B` & `YuE2-Vae`) | CC BY-NC 4.0 | [Showcase](https://atlas3dss.github.io/ancient-fable-songs-and-yue2-ledger-rft/) / [HF Lossless FLACs](https://huggingface.co/datasets/Atlas3D/ancient-fable-songs-and-yue2-ledger-rft) |
+
+## Atomic Tools Included in This Repository
+
+### 1. Composer's Logic Pack (`tools/composers_logic_pack/`)
+Patent-free 1965 to 1995 music, tuning, and prosody geometry layers:
+- **Layer 1 (`layer1_diachronic_tuning.py`):** 20 global historical tuning lattices (Quarter-Comma Meantone 1523, Tuvan *Khoomei/Sygyt* harmonic verifier, Javanese Pelog/Slendro *ombak*, Myanmar Hsaing Waing, Persian Shur/Koron, Indian 22-Shruti, Chinese Guqin, Japanese Gagaku, Ethiopian Anchihoye, Georgian neutral polyphony, Baltic Sutartines, Andean Siku, and more) plus Plomp-Levelt (1965) and Sethares (1993) acoustic roughness.
+- **Layer 2 (`layer2_metric_algebra.py`):** Bjorklund (1975) Euclidean rhythms, 12 historical additive meters, and continuous symmetry-violation control.
+- **Layer 4 (`layer4_lossless_prosody_seam.py`):** Fail-closed Lossless-Before-Projection guard rejecting lossy formats (`.mp3`, `.aac`, `.opus`, `.ogg`, `.m4a`, `.wma`) prior to analysis or projection.
+- **Layer 5 (`layer5_bounce_and_parliamentarian.py`):** Cheap `O(d)` Shared-Center Bounce Test (distinguishing an occluded **Shadow** from a missing orthogonal **Hole** and locating shared tangent axes) plus Multi-Scale `1/3/5/12` Subspace Parliamentarian Rotator `(I - P_prior) P_req`.
+- **Layer 6 (`layer6_ohc_collar.py`):** 4-stream `SO(4)` unit-quaternion Orthogonal Hyper-Connections collar (`outer(q, r) @ M_16`, exact norm `1.0`, frozen `alpha_res = 0.01`).
+
+### 2. Modal-Physics Acoustic Codec Litmus (`tools/modal_physics_codec/`)
+Patent-free 1960 to 1995 source-filter and digital modal resonator synthesis (Fant 1960, Klatt 1980, Smith 1987, Serra & Smith 1990, Pietro Aaron 1523) on lossless 48 kHz 24-bit WAV/FLAC:
+- Tuvan *Khoomei / Sygyt / Kargyraa* locked-drone harmonic partial isolation (`+20.07 dB` min isolation, `F0 std = 0.07 Hz`).
+- Renaissance Quarter-Comma Meantone (`386.31c` pure `5:4` major third, `-32.93 dB` beating suppression vs modern 12-TET).
+- 8 held-out ancient physical acoustic resonators recovering ground-truth 20-band timbre diversity (`0.3160` vs `0.3137`, `1380x` lower MSE than a pop-skewed dense VAE bottleneck).
+
+### 3. Crossover Knee & Gear-Clearance Clutch (`tools/crossover_knee/`)
+Empirical regime-boundary finder (`crossover_knee_m80_m81_s0.py`):
+- Discrete Ratchet vs Continuous Ball data-shape knee (`kappa* = 0.236`).
+- Monolithic dense prior vs Microkernel register cardinality knee (`K* = 2`, `+50.96 pp` at `K = 32`).
+- Smooth Slotine gear-clearance clutch (`delta_slack = 0.06`, `36.6x` chatter reduction) and live residual-friction alarm (`r_slop(t)` binding AUROC `1.0`).
+
+### 4. Global Folklore & Literature Atlas Workbench (`tools/folklore_atlas/` & `docs/folklore-workbench.html`)
+Zero-math-required, full-prose-preserving computational folkloristics toolkit for comparative literature research:
+- **Global 6-Region *Little Red Riding Hood* (`ATU 333 / 123`) Demo:** 11 historical and global variants across Europe, East Asia, Africa, Middle East, South Asia, and the Americas showing which motifs are universal (`6/6` regions: predator disguise + protagonist self-rescue) vs late European print inventions (`1/6`: red hood, male huntsman, obedience moral).
+- **Fairies, Magic & Witchcraft Atlas:** 12 primary public-domain historical texts (1000 to 1893 CE) with exact line-numbered Thompson `F/D/G` motif concordance, Shared-Center Erasure Bounce Test, and line-by-line scribe/inquisitor voice-seam highlighting.
+- **Massive Lit-Review & Global Conjecture Tester:** Multi-file batch uploader mapping regional support vs explicit counter-examples.
+- **Guarded AI Research Assistant (Google Gemini, Anthropic Claude, OpenAI):** Bring-your-own-account hooks wrapped in a client/server verification collar that audits every double-quoted phrase word-for-word against loaded source texts (flagging invented quotes immediately) and checks for counter-example balance.
+- **Windows Offline & Standalone `.exe` Packaging (`tools/folklore_atlas/windows_app/`):** Double-click `docs/folklore-workbench.html` directly in Edge/Chrome or build a native standalone `FolkloreAtlas.exe` via `build_windows_exe.bat`.
+
+## Quick Verification
+
+```bash
+python3 -B -W error -m unittest discover -s tests -p 'test_*.py'
+sha256sum -c SHA256SUMS.txt
+```
+
+## License Isolation
+
+All code and documentation in `Atlas3DSS/platos-toolkit` are licensed under **Apache-2.0** (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)). Zero `CC BY-NC` media bytes and zero `GPL-3` dependencies are included in this repository. All external credits and licenses are maintained in [UPSTREAM_INSPIRATIONS.md](UPSTREAM_INSPIRATIONS.md).
