@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""
-Layer 4: Fail-Closed Lossless-Before-Projection Seam + #7580 Verified IPA Prosody Aligner.
+"""Enforce lossless input and align lyric syllables in layer 4.
 
-Owner permanent architectural invariant (2026-12-18 16:39 PST):
-  ALL training, building, feature extraction, acoustic gating, and sampling MUST operate
-  on lossless PCM WAV / lossless FLAC strictly PRIOR to any projection or codec stage.
-  Lossy compressed formats (.mp3, .aac, .opus, .ogg, .m4a, .wma) FAIL CLOSED here.
+Use PCM WAV or FLAC before acoustic analysis or projection. The path
+guard checks suffixes only. It cannot detect transcoding or verify
+sample rates.
 """
 
 from __future__ import annotations
@@ -14,31 +12,36 @@ import pathlib
 import re
 import sys
 import unicodedata
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Sequence
 
 LOSSLESS_EXTENSIONS = frozenset({".wav", ".flac", ".aiff", ".aif", ".pcm"})
-FORBIDDEN_LOSSY_EXTENSIONS = frozenset({".mp3", ".aac", ".opus", ".ogg", ".m4a", ".wma", ".webm"})
+FORBIDDEN_LOSSY_EXTENSIONS = frozenset(
+    {".mp3", ".aac", ".opus", ".ogg", ".m4a", ".wma", ".webm"}
+)
 
-# IPA vowel nuclei regex (covers standard IPA + nasalized + long + archaic vowels)
+# IPA vowel nuclei regex (covers standard IPA + nasalized + long + archaic
+# vowels)
 IPA_VOWEL_CHARS = set("aeiouyɑɒæɐəɚɛɜɝɪɨɵøœɔʊʌʉɯɤ")
 ORTHO_VOWEL_RE = re.compile(r"[aeiouyáéíóúàèìòùâêîôûäëïöüāēīōūæœøå]+", re.I)
 
 
 def assert_lossless_audio_path(path: str | pathlib.Path) -> pathlib.Path:
-    """
-    Fail-closed guard enforcing Lossless-Before-Projection Invariant.
+    """Require an audio path with a supported lossless extension.
+
     Raises ValueError on any lossy or unknown compressed audio extension.
     """
     p = pathlib.Path(path)
     ext = p.suffix.lower()
     if ext in FORBIDDEN_LOSSY_EXTENSIONS:
         raise ValueError(
-            f"LOSSLESS_BEFORE_PROJECTION_VIOLATION: lossy format '{ext}' forbidden prior to projection ({p.name}); "
+            f"LOSSLESS_BEFORE_PROJECTION_VIOLATION: lossy format '{ext}' "
+            f"forbidden prior to projection ({p.name}); "
             "provide lossless 48kHz PCM .wav or .flac master."
         )
     if ext not in LOSSLESS_EXTENSIONS:
         raise ValueError(
-            f"LOSSLESS_BEFORE_PROJECTION_VIOLATION: unsupported/unverified audio format '{ext}' ({p.name}); "
+            "LOSSLESS_BEFORE_PROJECTION_VIOLATION: unsupported/unverified "
+            f"audio format '{ext}' ({p.name}); "
             f"allowed lossless extensions: {sorted(LOSSLESS_EXTENSIONS)}."
         )
     return p
@@ -82,12 +85,19 @@ def align_lyrics_to_meter(
     bar_durations: Sequence[int],
     lexicon: Any | None = None,
 ) -> Dict[str, Any]:
-    """
-    Couples #7580 Verified IPA Lexicon (when provided/available) to Layer 2 additive meter pulses.
-    Maps every word's verified IPA segments & syllable nuclei onto exact bar durations.
+    """Align words to meter pulses using the optional IPA lexicon.
+
+    Use IPA syllable nuclei for matched words and spelling-based
+    estimates for the remaining words.
     """
     canon_lang = LANG_ALIASES.get(lang.lower(), lang.lower())
-    words = [w for w in re.findall(r"[^\W\d_']+(?:'[^\W\d_']+)?", text, flags=re.UNICODE) if w]
+    words = [
+        w
+        for w in re.findall(
+            r"[^\W\d_']+(?:'[^\W\d_']+)?", text, flags=re.UNICODE
+        )
+        if w
+    ]
     aligned_tokens: List[Dict[str, Any]] = []
     lex_hits = 0
     total_syllables = 0
@@ -105,12 +115,26 @@ def align_lyrics_to_meter(
                 ipa_out = []
                 src = "orthographic_nucleus_fallback"
             total_syllables += syls
-            aligned_tokens.append({"word": lk.word, "ipa": ipa_out, "syllables": syls, "authority": src})
+            aligned_tokens.append(
+                {
+                    "word": lk.word,
+                    "ipa": ipa_out,
+                    "syllables": syls,
+                    "authority": src,
+                }
+            )
     else:
         for w in words:
             syls = max(1, len(ORTHO_VOWEL_RE.findall(w)))
             total_syllables += syls
-            aligned_tokens.append({"word": w, "ipa": [], "syllables": syls, "authority": "orthographic_nucleus_fallback"})
+            aligned_tokens.append(
+                {
+                    "word": w,
+                    "ipa": [],
+                    "syllables": syls,
+                    "authority": "orthographic_nucleus_fallback",
+                }
+            )
 
     # Distribute syllable nuclei deterministically onto additive bar durations
     n_slots = max(1, len(bar_durations))
@@ -136,15 +160,19 @@ def align_lyrics_to_meter(
         "lexicon_hit_rate": round(lex_hits / max(len(aligned_tokens), 1), 4),
         "total_syllables": total_syllables,
         "syllables_aligned": len(schedule),
-        "alignment_coverage": round(len(schedule) / max(total_syllables, 1), 4),
+        "alignment_coverage": round(
+            len(schedule) / max(total_syllables, 1), 4
+        ),
         "tokens": aligned_tokens,
         "schedule": schedule,
     }
 
 
 def load_verified_ipa_lexicon_if_present():
-    """Load #7580 VerifiedIpaLexicon from repo if data/verified_ipa_lexicons exists."""
-    scripts_dir = pathlib.Path(__file__).resolve().parents[1] / "ancient_voice_log"
+    """Load the verified IPA lexicon if its data directory exists."""
+    scripts_dir = (
+        pathlib.Path(__file__).resolve().parents[1] / "ancient_voice_log"
+    )
     if str(scripts_dir) not in sys.path:
         sys.path.insert(0, str(scripts_dir))
     import verified_ipa_lexicon_and_gate as vipa

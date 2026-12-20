@@ -1,0 +1,4 @@
+# Direct dependencies for the Python 3.12 reference environment.
+numpy==2.4.3
+torch==2.9.1
+matplotlib==3.10.8

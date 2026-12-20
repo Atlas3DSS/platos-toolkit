@@ -1,24 +1,17 @@
 #!/usr/bin/env python3
-"""
-Layer 5: O(d) Shared-Center Bounce Test (Hole vs Shadow & Shared-Tangent Axis Detector)
-         + Multi-Scale 1 / 3 / 5 / 12 Subspace Parliamentarian Rotator (I - P_prior) P_req.
+"""Probe shared tangents and route orthogonal updates in layer 5.
 
-Owner geometric derivation (2026-12-18 16:40 PST, lineage: Riemann 1854 / Cartan 1926 / TDR / LTSA):
-  1. Bounce probe x = mu_0 + r * u at KNOWN distance r off shared center mu_0 through prior operator T.
-  2. Echo displacement e = T(mu_0 + r * u) - mu_0:
-       - SHADOW: echo returns along u matching known distance r (high return_ratio = <e, u>/r)
-         -> attenuated/occluded inside existing prior span (recoverable by steering/scaling).
-       - HOLE: echo fails to return along u or snaps onto dominant tangent leaving distance deficit
-         delta_hole = 1 - <e, u>/r ~ 1 -> missing orthogonal subspace (mount flat-map projector!).
-  3. Shared Tangent Test: comparing echo directions of paired probes locates the shared tangent
-     plane T_{mu_0}M where a flat-map axis lives vs its normal complement (I - P_T) u where a
-     domain Rotator projector attaches.
+Send a probe at a known distance r along direction u from a shared
+center. The projection of its centered echo onto u, divided by r,
+measures how much of the direction the prior preserves. Compare multiple
+echoes to estimate a shared tangent plane and project requested changes
+onto its orthogonal complement.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, Tuple
 
 import numpy as np
 import torch
@@ -27,13 +20,21 @@ import torch.nn as nn
 
 @dataclass(frozen=True)
 class BounceProbeResult:
+    """Record probe alignment, missing direction and classification."""
+
     known_distance_r: float
-    radial_return_ratio: float   # <e, u> / r (1.0 = lossless mirror, 0.0 = total hole)
-    hole_deficit: float          # 1.0 - clip(radial_return_ratio, 0, 1)
-    tangent_snap_ratio: float    # ||e_perp|| / (||e|| + eps) (high = snapped to another tangent)
-    echo_norm_ratio: float       # ||e|| / r
-    classification: str          # "SHADOW" or "HOLE"
-    hole_axis_unit: np.ndarray   # Normalized residual missing axis (I - P_echo) u
+    radial_return_ratio: (
+        float  # <e, u> / r (1.0 = lossless mirror, 0.0 = total hole)
+    )
+    hole_deficit: float  # 1.0 - clip(radial_return_ratio, 0, 1)
+    tangent_snap_ratio: (
+        float  # ||e_perp|| / (||e|| + eps) (high = snapped to another tangent)
+    )
+    echo_norm_ratio: float  # ||e|| / r
+    classification: str  # "SHADOW" or "HOLE"
+    hole_axis_unit: (
+        np.ndarray
+    )  # Normalized residual missing axis (I - P_echo) u
 
 
 def shared_center_bounce_test(
@@ -43,12 +44,11 @@ def shared_center_bounce_test(
     known_distance_r: float,
     shadow_return_threshold: float = 0.20,
 ) -> BounceProbeResult:
-    """
-    Cheap O(d) Shared-Center Bounce Test (1 dot product + 2 norms).
-      mu_0: shared center of the trunk / prior
-      probe_u: unit probe direction requested
-      echo_point: T(mu_0 + r * u) returned by the prior/trunk operator
-      known_distance_r: known distance r > 0 of the emitted probe
+    """Classify a probe by its radial return in linear time.
+
+    The echo point is the prior's response to a probe at distance
+    known_distance_r from mu_0 along probe_u. The distance must be
+    positive.
     """
     mu = np.asarray(mu_0, dtype=np.float64)
     u = np.asarray(probe_u, dtype=np.float64)
@@ -73,7 +73,9 @@ def shared_center_bounce_test(
     else:
         u_hole = u.copy()
     uh_norm = float(np.linalg.norm(u_hole))
-    u_hole = u_hole / (uh_norm + 1e-12) if uh_norm > 1e-12 else np.zeros_like(u)
+    u_hole = (
+        u_hole / (uh_norm + 1e-12) if uh_norm > 1e-12 else np.zeros_like(u)
+    )
 
     cls = "SHADOW" if return_ratio >= shadow_return_threshold else "HOLE"
     return BounceProbeResult(
@@ -93,12 +95,14 @@ def estimate_shared_tangent_basis(
     energy_threshold: float = 0.95,
     max_rank: int | None = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
+    """Estimate an orthonormal tangent basis from centered echoes.
+
+    Return the tangent basis and singular values.
     """
-    Shared Tangent Test: given M bounced echo points around mu_0, recovers an orthonormal
-    basis U_T (d x k) for the shared tangent plane T_{mu_0}M where flat-map axes live.
-    Returns (U_T, singular_values).
-    """
-    E = np.asarray(echo_points, dtype=np.float64) - np.asarray(mu_0, dtype=np.float64)[None, :]
+    E = (
+        np.asarray(echo_points, dtype=np.float64)
+        - np.asarray(mu_0, dtype=np.float64)[None, :]
+    )
     # SVD on E^T (d x M)
     U, s, _ = np.linalg.svd(E.T, full_matrices=False)
     tot_e = float(np.sum(s * s)) + 1e-12
@@ -110,14 +114,14 @@ def estimate_shared_tangent_basis(
     return U[:, :rank], s
 
 
-def empirical_archive_hole_score(prealpha_matrix: np.ndarray, alpha_matrix: np.ndarray) -> Dict[str, float]:
-    """
-    Apply the Shared-Center Bounce Test directly to paired real archive vectors
-    (e.g., 27 Pre-Alpha v0.1 vs 27 Alpha v0.2 lossless 48kHz FLAC chroma or spec20 matrices).
-      - Shared center mu_0 = centroid of Pre-Alpha v0.1 prior.
-      - Dispersion of Alpha v0.2 around mu_0 relative to Pre-Alpha v0.1 dispersion measures
-        whether the operator allowed trajectories to leave the shared tangent (SHADOW -> steered!)
-        or collapsed them right back onto mu_0 (HOLE -> codec locked!).
+def empirical_archive_hole_score(
+    prealpha_matrix: np.ndarray, alpha_matrix: np.ndarray
+) -> Dict[str, float]:
+    """Measure missing directions in paired archive vectors.
+
+    Use the prior archive centroid as the shared center. Compare each
+    pair of observations along the original radial direction and
+    summarize the resulting return ratios.
     """
     P = np.asarray(prealpha_matrix, dtype=np.float64)
     A = np.asarray(alpha_matrix, dtype=np.float64)
@@ -128,7 +132,8 @@ def empirical_archive_hole_score(prealpha_matrix: np.ndarray, alpha_matrix: np.n
     pre_dist = 1.0 - (P @ mu_0)
     alp_dist = 1.0 - (A @ mu_0)
 
-    # Effective rank of centered Alpha echoes (low effective rank / tiny distance = trapped on shared tangent = HOLE)
+    # Effective rank of centered Alpha echoes (low effective rank / tiny
+    # distance = trapped on shared tangent = HOLE)
     E_alp = A - mu_0[None, :]
     _, s_a, _ = np.linalg.svd(E_alp, full_matrices=False)
     p_s = (s_a * s_a) / (float(np.sum(s_a * s_a)) + 1e-12)
@@ -136,13 +141,16 @@ def empirical_archive_hole_score(prealpha_matrix: np.ndarray, alpha_matrix: np.n
 
     mean_alp_dist = float(np.mean(alp_dist))
     mean_pre_dist = float(np.mean(pre_dist))
-    # Hole score in [0, 1]: 1 - tanh(5 * mean_alp_dist) -> ~0.98 when locked to mu_0 (timbre), ~0.2 when diversified (chroma)
+    # Hole score in [0, 1]: 1 - tanh(5 * mean_alp_dist) -> ~0.98 when locked
+    # to mu_0 (timbre), ~0.2 when diversified (chroma)
     hole_score = float(1.0 / (1.0 + 15.0 * mean_alp_dist))
     classification = "HOLE" if hole_score >= 0.70 else "SHADOW"
     return {
         "pre_mean_cos_dist_from_center": round(mean_pre_dist, 5),
         "alpha_mean_cos_dist_from_center": round(mean_alp_dist, 5),
-        "escape_expansion_ratio": round(mean_alp_dist / max(mean_pre_dist, 1e-9), 3),
+        "escape_expansion_ratio": round(
+            mean_alp_dist / max(mean_pre_dist, 1e-9), 3
+        ),
         "alpha_echo_erank": round(erank, 3),
         "hole_score": round(hole_score, 4),
         "classification": classification,
@@ -150,12 +158,11 @@ def empirical_archive_hole_score(prealpha_matrix: np.ndarray, alpha_matrix: np.n
 
 
 class SubspaceParliamentarianRotator(nn.Module):
-    """
-    Multi-Scale 1 / 3 / 5 / 12 Domain Subspace Parliamentarian:
-      Watches the dense prior subspace P_prior (learned orthonormal basis U_prior in R^{d x r_p})
-      and projects requested diachronic/chart cues onto the ORTHOGONAL HOLE COMPLEMENT:
-        delta_hole = (I - U_prior U_prior^T) * sum_{k in domains} gate_k(chart) * Rotator_k(x, chart)
-      Zero interference on in-span modern prior directions (strictly orthogonal residual!).
+    """Route chart updates outside the learned prior subspace.
+
+    A chart selects a weighted combination of low-rank updates. Removing
+    its projection onto the prior basis keeps the correction orthogonal
+    to that basis. The output matrices start at zero.
     """
 
     def __init__(
@@ -166,14 +173,18 @@ class SubspaceParliamentarianRotator(nn.Module):
         prior_rank: int = 16,
         rotator_rank: int = 16,
     ):
+        """Initialize the prior basis, chart router and low-rank rotators."""
         super().__init__()
         if n_rotators not in (1, 3, 5, 12):
-            raise ValueError(f"n_rotators must be in {{1, 3, 5, 12}}, got {n_rotators}")
+            raise ValueError(
+                f"n_rotators must be in {{1, 3, 5, 12}}, got {n_rotators}"
+            )
         self.d_model = d_model
         self.n_rotators = n_rotators
         self.prior_rank = prior_rank
 
-        # Learnable basis spanning the dominant prior subspace (orthonormalized on the fly via QR)
+        # Learnable basis spanning the dominant prior subspace
+        # (orthonormalized on the fly via QR)
         self.prior_raw = nn.Parameter(torch.randn(d_model, prior_rank) * 0.02)
         # Domain router reading the explicit diachronic/dissonance chart
         self.chart_router = nn.Sequential(
@@ -181,25 +192,42 @@ class SubspaceParliamentarianRotator(nn.Module):
             nn.SiLU(),
             nn.Linear(32, n_rotators),
         )
-        # Hole-trigger gate: detects when chart requests non-prior / anti-harmony subspace
+        # Hole-trigger gate: detects when chart requests non-prior /
+        # anti-harmony subspace
         self.hole_gate = nn.Sequential(
             nn.Linear(chart_dim, 16),
             nn.SiLU(),
             nn.Linear(16, 1),
         )
         # K lightweight low-rank flat-map projectors (one per domain rotator)
-        self.rot_down = nn.ModuleList([nn.Linear(d_model + chart_dim, rotator_rank, bias=False) for _ in range(n_rotators)])
-        self.rot_up = nn.ModuleList([nn.Linear(rotator_rank, d_model, bias=False) for _ in range(n_rotators)])
+        self.rot_down = nn.ModuleList(
+            [
+                nn.Linear(d_model + chart_dim, rotator_rank, bias=False)
+                for _ in range(n_rotators)
+            ]
+        )
+        self.rot_up = nn.ModuleList(
+            [
+                nn.Linear(rotator_rank, d_model, bias=False)
+                for _ in range(n_rotators)
+            ]
+        )
         for up in self.rot_up:
-            nn.init.zeros_(up.weight)  # Zero-init residual -> starts strictly at identity!
+            nn.init.zeros_(
+                up.weight
+            )  # Zero-init residual -> starts strictly at identity!
 
     def _prior_basis(self) -> torch.Tensor:
+        """Orthonormalize the learned prior directions with reduced QR."""
         # Differentiable orthonormal basis Q_prior: (d_model, prior_rank)
         q, _ = torch.linalg.qr(self.prior_raw, mode="reduced")
         return q
 
-    def forward(self, x: torch.Tensor, chart: torch.Tensor) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
-        """
+    def forward(
+        self, x: torch.Tensor, chart: torch.Tensor
+    ) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+        """Apply the orthogonal update and return routing diagnostics.
+
         x: (B, T, d_model)
         chart: (B, chart_dim) or (B, T, chart_dim)
         Returns (x_out, diagnostics) where x_out = x + hole_proj_delta.
@@ -217,10 +245,13 @@ class SubspaceParliamentarianRotator(nn.Module):
         proposal = torch.zeros_like(x)
         for k in range(self.n_rotators):
             h_k = torch.nn.functional.silu(self.rot_down[k](xc))
-            proposal = proposal + weights[..., k : k + 1] * self.rot_up[k](h_k)
+            proposal = proposal + weights[..., k:k + 1] * self.rot_up[k](h_k)
 
         # Orthogonal hole projection: (I - P_prior) P_req
         Q_p = self._prior_basis()  # (d, r_p)
         proj_prior = torch.matmul(torch.matmul(proposal, Q_p), Q_p.T)
         hole_delta = gate * (proposal - proj_prior)
-        return x + hole_delta, {"gate_mean": gate.detach().mean(), "hole_norm": hole_delta.detach().norm(dim=-1).mean()}
+        return x + hole_delta, {
+            "gate_mean": gate.detach().mean(),
+            "hole_norm": hole_delta.detach().norm(dim=-1).mean(),
+        }

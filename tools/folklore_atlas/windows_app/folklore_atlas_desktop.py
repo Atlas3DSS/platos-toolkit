@@ -1,22 +1,14 @@
 #!/usr/bin/env python3
-"""
-Folklore Atlas Windows Desktop App + Local Monkey-Ball AI Agent Proxy.
+"""Serve the Folklore Atlas and its local Windows desktop proxy.
 
-Package into a standalone Windows .exe via PyInstaller:
-  pyinstaller --onefile --windowed --name FolkloreAtlas --add-data "Folklore_Atlas_Workbench.html;." folklore_atlas_desktop.py
-
-What this lightweight stdlib-only local server adds on Windows:
-  1. Opens Folklore_Atlas_Workbench.html automatically in Edge/Chrome at http://127.0.0.1:<port>/
-  2. Zero-CORS local Monkey-Ball proxy (/api/monkeyball_agent) supporting the user's own
-     Google Gemini, Anthropic Claude, or OpenAI account directly over HTTPS (zero third-party servers!)
-  3. Server-side Monkey Ball Verification Collar: audits every quoted phrase verbatim against the
-     loaded corpus & writes an append-only local Thesis Audit Ledger (thesis_audit_ledger.jsonl)!
+Build the executable with build_windows_exe.bat. The loopback server
+opens the workbench, forwards optional requests to the selected provider
+and records the quote checks in FolkloreAtlas_ThesisAuditLedger.jsonl.
 """
 
 from __future__ import annotations
 
 import json
-import os
 import pathlib
 import re
 import sys
@@ -26,19 +18,31 @@ import urllib.error
 import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 
 def resource_dir() -> pathlib.Path:
+    """Locate assets beside the script or inside a frozen bundle."""
     if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
         return pathlib.Path(sys._MEIPASS)
     return pathlib.Path(__file__).resolve().parent
 
 
-def call_provider(provider: str, api_key: str, model: str, system: str, prompt: str, context: str) -> str:
+def call_provider(
+    provider: str,
+    api_key: str,
+    model: str,
+    system: str,
+    prompt: str,
+    context: str,
+) -> str:
+    """Submit the prompt and corpus to the selected provider."""
     full_user = f"LOADED CORPUS:\n{context}\n\nRESEARCH QUESTION:\n{prompt}"
     if provider == "google":
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model}:generateContent?key={api_key}"
+        )
         payload = {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": full_user}]}],
@@ -73,20 +77,38 @@ def call_provider(provider: str, api_key: str, model: str, system: str, prompt: 
     else:
         raise ValueError(f"Unsupported provider: {provider}")
 
-    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
     with urllib.request.urlopen(req, timeout=90) as resp:
         data = json.loads(resp.read().decode("utf-8"))
 
     if provider == "google":
-        return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
+        return "".join(
+            p.get("text", "")
+            for p in data["candidates"][0]["content"]["parts"]
+        )
     if provider == "anthropic":
-        return "".join(b.get("text", "") for b in data["content"] if b.get("type") == "text")
+        return "".join(
+            b.get("text", "")
+            for b in data["content"]
+            if b.get("type") == "text"
+        )
     return data["choices"][0]["message"]["content"]
 
 
 def monkey_ball_verify_server(reply: str, context: str) -> Dict[str, Any]:
-    """Server-side Monkey Ball Verification Collar: catches invented quotes & missing counter-examples."""
-    norm = lambda s: re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\s]", " ", s.lower())).strip()
+    """Check normalized quotations and look for counterexample language."""
+
+    def norm(s: str) -> str:
+        """Normalize case, punctuation and spacing for quote matching."""
+        return re.sub(
+            r"\s+", " ", re.sub(r"[^a-z0-9\s]", " ", s.lower())
+        ).strip()
+
     norm_ctx = norm(context)
     quotes = re.findall(r'"([^"]{14,220})"', reply)
     verified, flagged = [], []
@@ -95,7 +117,14 @@ def monkey_ball_verify_server(reply: str, context: str) -> Dict[str, Any]:
             verified.append(q)
         else:
             flagged.append(q)
-    has_counter = bool(re.search(r"counter-?example|exception|however|absent|limitation|caution|overclaim|only in europe", reply, re.I))
+    has_counter = bool(
+        re.search(
+            r"counter-?example|exception|however|absent|limitation|caution|"
+            r"overclaim|only in europe",
+            reply,
+            re.I,
+        )
+    )
     return {
         "quotes_checked": len(quotes),
         "quotes_verified": len(verified),
@@ -107,11 +136,17 @@ def monkey_ball_verify_server(reply: str, context: str) -> Dict[str, Any]:
 
 
 def make_handler(html_path: pathlib.Path, audit_log: pathlib.Path):
+    """Bind the workbench and audit log paths to a request handler."""
+
     class Handler(BaseHTTPRequestHandler):
+        """Serve the local workbench and its verification endpoints."""
+
         def log_message(self, fmt: str, *args: Any) -> None:
+            """Suppress default request logging in the desktop app."""
             pass
 
         def _send_json(self, code: int, obj: Dict[str, Any]) -> None:
+            """Send a UTF-8 JSON response with the given status."""
             raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -120,8 +155,11 @@ def make_handler(html_path: pathlib.Path, audit_log: pathlib.Path):
             self.wfile.write(raw)
 
         def do_GET(self) -> None:
+            """Serve the workbench or its health status."""
             if self.path == "/api/health":
-                self._send_json(200, {"status": "ok", "monkey_ball_collar": True})
+                self._send_json(
+                    200, {"status": "ok", "monkey_ball_collar": True}
+                )
                 return
             if self.path in ("/", "/index.html"):
                 raw = html_path.read_bytes()
@@ -134,6 +172,7 @@ def make_handler(html_path: pathlib.Path, audit_log: pathlib.Path):
             self.send_error(404)
 
         def do_POST(self) -> None:
+            """Request a reply and audit it against the supplied text."""
             if self.path != "/api/monkeyball_agent":
                 self.send_error(404)
                 return
@@ -161,7 +200,9 @@ def make_handler(html_path: pathlib.Path, audit_log: pathlib.Path):
                 self._send_json(200, {"reply": reply, "server_audit": audit})
             except urllib.error.HTTPError as e:
                 detail = e.read().decode("utf-8", errors="replace")[:400]
-                self._send_json(502, {"error": f"Provider HTTP {e.code}: {detail}"})
+                self._send_json(
+                    502, {"error": f"Provider HTTP {e.code}: {detail}"}
+                )
             except Exception as e:
                 self._send_json(500, {"error": str(e)})
 
@@ -169,15 +210,22 @@ def make_handler(html_path: pathlib.Path, audit_log: pathlib.Path):
 
 
 def main() -> None:
+    """Start the loopback server and open the workbench in a browser."""
     base = resource_dir()
     html_path = base / "Folklore_Atlas_Workbench.html"
     if not html_path.exists():
         html_path = base.parent / "Folklore_Atlas_Workbench.html"
     audit_log = pathlib.Path.home() / "FolkloreAtlas_ThesisAuditLedger.jsonl"
-    server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(html_path, audit_log))
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0), make_handler(html_path, audit_log)
+    )
     port = server.server_address[1]
     url = f"http://127.0.0.1:{port}/"
-    print(f"Folklore Atlas Workbench running at {url} (Close this window to exit)", flush=True)
+    print(
+        f"Folklore Atlas Workbench running at {url} (Close this window to "
+        "exit)",
+        flush=True,
+    )
     threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()

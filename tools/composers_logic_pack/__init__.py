@@ -1,11 +1,6 @@
-"""
-#7607 S=0 PVF-T Composer's Logic Pack (t==0 Patent-Free Music & Prosody Algebra).
+"""Composer's Logic Pack (#7607) for tuning, rhythm and prosody.
 
-Six orthogonal, patent-free (1965-1995 prior art) layers:
-  Layer 1: Diachronic pitch lattices & Plomp-Levelt (1965) / Sethares (1993) roughness
-  Layer 2: Bjorklund (1975) Euclidean & additive metric / symmetry-violation algebra
-  Layer 3: Explicit anti-harmony / dissonance & era chart conditioning vectors
-  Layer 4: Fail-closed Lossless-Before-Projection seam + #7580 Verified IPA prosody aligner
-  Layer 5: O(d) Shared-Center Bounce Test (Hole vs Shadow + Shared-Tangent) & 1/3/5/12 Subspace Parliamentarian
-  Layer 6: Verified #7608 oHC SO(4) outer(q,r)@M_16 frozen-alpha Collar-as-Connector
+Layers 1 to 3 model pitch, rhythm and chart conditioning. Layer 4 checks
+lossless audio paths and aligns syllables. Layers 5 and 6 handle
+subspace projections and four-stream rotations.
 """

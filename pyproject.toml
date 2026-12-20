@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=77.0.3,<82"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "platos-toolkit"
+version = "0.2.0"
+description = "Verifiable atomic geometry, acoustic physics, routing, and comparative folklore tools."
+readme = "README.md"
+license = "LicenseRef-Apache-2.0-WITH-MITNC-1.0"
+license-files = ["LICENSE", "NOTICE.md"]
+requires-python = ">=3.10"
+authors = [
+  { name = "Atlas Research / Monkey Alignment" },
+]
+keywords = [
+  "acoustics",
+  "tuning-systems",
+  "modal-synthesis",
+  "signal-processing",
+  "computational-folkloristics",
+  "orthogonal-hyper-connections",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "numpy>=1.26.0,<3.0.0",
+  "torch>=2.2.0,<3.0.0",
+  "matplotlib>=3.8.0,<4.0.0",
+]
+
+[project.optional-dependencies]
+windows = [
+  "pyinstaller>=6.0.0,<7.0.0",
+]
+
+[project.urls]
+Homepage = "https://atlas3dss.github.io/platos-toolkit/"
+Repository = "https://github.com/Atlas3DSS/platos-toolkit"
+
+[tool.setuptools.packages.find]
+where = ["tools"]
+include = [
+  "composers_logic_pack",
+  "crossover_knee",
+  "folklore_atlas",
+  "folklore_atlas.windows_app",
+  "modal_physics_codec",
+]
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
