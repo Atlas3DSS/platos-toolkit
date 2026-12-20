@@ -8,6 +8,22 @@ Open Apache-2.0 collection of verifiable atomic geometry, acoustic physics, rout
 
 **Live Portal:** [atlas3dss.github.io/platos-toolkit](https://atlas3dss.github.io/platos-toolkit/) | **Main Lab:** [monkeyalignment.com](https://monkeyalignment.com/) | **Interactive Audio Lab:** [Plato's Phonograph](https://monkeyalignment.com/platos-phonograph/)
 
+## Plain Overview
+
+- **What breaks without it:** Monolithic models blur historical tuning systems into 12-TET, hide lossy MP3 masking artifacts before acoustic projection, trigger chatter on discrete-vs-continuous regime switches, and invent quotes in literary close reading without source checks.
+- **What it does:** Packages four standalone, patent-free atomic toolkits (`Composer's Logic Pack`, `Modal-Physics Acoustic Codec`, `Crossover Knee & Slotine Clutch`, and the zero-math offline `Global Folklore & Literature Atlas Workbench` with Windows `.exe` kit) plus a complete upstream credit ledger ([UPSTREAM_INSPIRATIONS.md](UPSTREAM_INSPIRATIONS.md)) and zero-media `Apache-2.0` license isolation (`26/26` SHA-256 verified files).
+- **How to use it:** Open `docs/folklore-workbench.html` directly in any browser, browse `tools/`, or run `python3 -B -W error -m unittest discover -s tests -p 'test_*.py'` (`5/5` tests) and `sha256sum -c SHA256SUMS.txt` offline.
+
+### Opt-In Integration Hooks
+
+Every Python module, HTML workbench, JSON catalog, and checksum file here runs standalone with zero vendor lock-in:
+
+- **Standalone local verification:** Run `python3 -B -W error -m unittest discover -s tests -p 'test_*.py'` and `sha256sum -c SHA256SUMS.txt` (`26` tracked files).
+- **Optional local inference (`atlas-ingine`):** Users pairing these Apache-2.0 acoustic/routing primitives with native local C++/CUDA serving can inspect [`Atlas3DSS/atlas-ingine`](https://github.com/Atlas3DSS/atlas-ingine); optional and independent of this toolkit.
+- **Optional verification and omni-modal tools (`omni`):** Users evaluating Verified-Ledger host coupling or modular multimodal decision/authorization primitives can inspect [`Atlas3DSS/atlas-verified-ledger`](https://github.com/Atlas3DSS/atlas-verified-ledger), [`Atlas3DSS/atlas-decision-966`](https://github.com/Atlas3DSS/atlas-decision-966), and [`Atlas3DSS/atlas-omni-wallet`](https://github.com/Atlas3DSS/atlas-omni-wallet); standalone and opt-in with zero forced workflow.
+
+---
+
 ## Core Principle: Thank, Break, Observe, Remake from Atomic Parts
 
 We do not clone black-box systems or hide upstream lineage. For every external paper, repository, or historical framework we study, we record the exact source and license in [UPSTREAM_INSPIRATIONS.md](UPSTREAM_INSPIRATIONS.md), identify what genuinely works, document where its assumptions hit physical or geometric limits, and remake only the minimal patent-free atomic elements needed for our own open tools.
@@ -17,8 +33,8 @@ We do not clone black-box systems or hide upstream lineage. For every external p
 | Project | Role | License | Live / Source |
 |---|---|---|---|
 | **Plato's Toolkit** *(this repo)* | Pinnable hub of standalone atomic tools, verifiable scripts, Windows offline workbench, and upstream inspiration index | Apache-2.0 | [GitHub](https://github.com/Atlas3DSS/platos-toolkit) |
-| **Plato's Phonograph** | Interactive speech-geometry, blind script, and lossless 48 kHz historical audio lab (85 items, 66 lossless FLACs) | Apache-2.0 (code) | [Live Lab](https://monkeyalignment.com/platos-phonograph/) / [GitHub](https://github.com/Atlas3DSS/platos-phonograph) |
-| **Plato's Flashlight** | Frozen representation-geometry probes and interactive steering/manifold workbench | Apache-2.0 | [Live Lab](https://monkeyalignment.com/platos-phonograph/flashlight/) / [GitHub](https://github.com/Atlas3DSS/platos-flashlight) |
+| **Plato's Phonograph** | Interactive speech-geometry, blind script, and lossless 48 kHz historical audio lab (92 items, 73 lossless FLACs) | Apache-2.0 (code) | [Live Lab](https://monkeyalignment.com/platos-phonograph/) / [GitHub](https://github.com/Atlas3DSS/platos-phonograph) |
+| **Plato's Flashlight** | Frozen representation-geometry probes and interactive steering/manifold workbench | Apache-2.0 | [Live Lab](https://monkeyalignment.com/platos-phonograph/flashlight/) / [GitHub](https://github.com/Atlas3DSS/platos-flashlight-audio-manifold-demos) |
 | **Plato's Key (SwiGLU Pullback)** | Exact geometric pullback probes across gated MLP layers | Apache-2.0 | [GitHub](https://github.com/Atlas3DSS/platos-key-swiglu-pullback) |
 | **Gutenberg's Manifold** (`Plato's Lenses` / `Plato's Crayons` / `Plato's Voice Box`) | Lossless `H(Z \| X) = 0` manifold-aware tokenization with on-disk open linguistic priors (`PanPhon`, `PHOIBLE`, `WOLD`, `WikiPron`, `CMUdict`, `Lexique`, `UCD`) | MITNC-1.0 | [GitHub](https://github.com/Atlas3DSS/gutenbergs-manifold) |
 | **Monkey Fleas** | Plank-scale deterministic entropy gating, bit-exact rANS packing, `Q16.32` error-feedback integer online heads, and `O(1)` Verified-Ledger host coupling | MITNC-1.0 | [GitHub](https://github.com/Atlas3DSS/monkey-fleas) |
@@ -63,4 +79,4 @@ sha256sum -c SHA256SUMS.txt
 
 ## License Isolation
 
-All code and documentation in `Atlas3DSS/platos-toolkit` are licensed under **Apache-2.0** (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)). Zero `CC BY-NC` media bytes and zero `GPL-3` dependencies are included in this repository. All external credits and licenses are maintained in [UPSTREAM_INSPIRATIONS.md](UPSTREAM_INSPIRATIONS.md).
+All code and documentation in `Atlas3DSS/platos-toolkit` are licensed under **Apache-2.0** with the Axiom-0 / MITNC-1.0 Section 2 exclusion and Appendix A (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)). Zero `CC BY-NC` media bytes and zero `GPL-3` dependencies are included in this repository. All external credits and licenses are maintained in [UPSTREAM_INSPIRATIONS.md](UPSTREAM_INSPIRATIONS.md).
