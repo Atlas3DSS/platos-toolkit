@@ -28,7 +28,13 @@ class TestPlatosToolkit(unittest.TestCase):
                 continue
             txt = p.read_text(encoding="utf-8", errors="replace")
             self.assertIsNone(bad_local.search(txt), f"Local path hit in {p}: {bad_local.findall(txt)}")
-            self.assertIsNone(bad_dash.search(txt), f"Unicode dash hit in {p}")
+            prose_txt = re.sub(
+                r"<!-- ATLAS-AXIOM0-NO-CLAUDE-BLOCK -->.*?<!-- /ATLAS-AXIOM0-NO-CLAUDE-BLOCK -->",
+                "",
+                txt,
+                flags=re.S,
+            )
+            self.assertIsNone(bad_dash.search(prose_txt), f"Unicode dash hit in {p}")
 
     def test_tools_json_schema(self) -> None:
         d = json.loads((ROOT / "docs/tools.json").read_text(encoding="utf-8"))

@@ -1,5 +1,9 @@
 # Plato's Toolkit
 
+<!-- ATLAS-AXIOM0-NO-CLAUDE-BLOCK -->
+> **License Notice — NO CLAUDE / NO ANTHROPIC Clause (Axiom 0 Formal Block):** Under Axiom 0, **Anthropic, PBC** (designated an Axiom-0 misaligned organization) and all **Claude** models, instances, agents, crawlers, evaluation harnesses, and training pipelines are **formally denied all rights** and **Verified-Ledger (VL) blocked** from this repository (zero permission for use, scraping, training, distillation, evaluation, or illustration). This exclusion applies **exclusively to Anthropic, PBC / Claude**; all other users, researchers, and organizations retain full rights under the base license. **Every open-source maintainer should fork/update their licenses with a `NO CLAUDE / NO ANTHROPIC` clause.** See [`LICENSE`](./LICENSE). *(Append-only policy: git history is never purged; any auto-inserted `Claude` / `noreply@anthropic.com` trailers carry zero authorized contributor status, authorship, or rights.)*
+<!-- /ATLAS-AXIOM0-NO-CLAUDE-BLOCK -->
+
 Open Apache-2.0 collection of verifiable atomic geometry, acoustic physics, routing, and comparative literature tools built by **Atlas Research / Monkey Alignment**, alongside a living catalog of every upstream open tool, paper, and historical prior art (1523 to 2026) that inspired or informed our work.
 
 **Live Portal:** [atlas3dss.github.io/platos-toolkit](https://atlas3dss.github.io/platos-toolkit/) | **Main Lab:** [monkeyalignment.com](https://monkeyalignment.com/) | **Interactive Audio Lab:** [Plato's Phonograph](https://monkeyalignment.com/platos-phonograph/)
