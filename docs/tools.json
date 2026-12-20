@@ -1,6 +1,6 @@
 {
   "schema_version": "platos_toolkit_index_v1",
-  "updated_utc": "2026-12-19T02:29:00Z",
+  "updated_utc": "2026-12-20T04:43:00Z",
   "license": "Apache-2.0",
   "plato_family": [
     {
@@ -30,6 +30,22 @@
       "url": "https://github.com/Atlas3DSS/platos-key-swiglu-pullback",
       "live_url": "https://github.com/Atlas3DSS/platos-key-swiglu-pullback",
       "summary": "Exact geometric pullback probes across gated MLP layers."
+    },
+    {
+      "id": "gutenbergs-manifold",
+      "name": "Gutenberg's Manifold (Plato's Lenses / Crayons / Voice Box)",
+      "url": "https://github.com/Atlas3DSS/gutenbergs-manifold",
+      "live_url": "https://github.com/Atlas3DSS/gutenbergs-manifold",
+      "license": "MITNC-1.0",
+      "summary": "Lossless H(Z|X)=0 manifold-aware tokenization with on-disk open linguistic priors (PanPhon, PHOIBLE, WOLD, WikiPron, CMUdict, Lexique, UCD), Cowan-4 bounded charge+spin partials, and live-silicon falsifications."
+    },
+    {
+      "id": "monkey-fleas",
+      "name": "Monkey Fleas",
+      "url": "https://github.com/Atlas3DSS/monkey-fleas",
+      "live_url": "https://github.com/Atlas3DSS/monkey-fleas",
+      "license": "MITNC-1.0",
+      "summary": "Plank-scale deterministic entropy gating, bit-exact 32-bit rANS packing, Q16.32 error-feedback integer online heads, and O(1) Verified-Ledger host coupling."
     }
   ],
   "atomic_tools": [
