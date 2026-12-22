@@ -6,4 +6,4 @@ if not errorlevel 1 (
   exit /b 0
 )
 echo Python not found; opening standalone offline Workbench directly in browser...
-start "" "%~dp0..\Folklore_Atlas_Workbench.html"
+start "" "%~dp0..\..\..\docs\folklore-workbench.html"

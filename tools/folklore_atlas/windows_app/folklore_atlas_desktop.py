@@ -48,19 +48,6 @@ def call_provider(
             "contents": [{"role": "user", "parts": [{"text": full_user}]}],
         }
         headers = {"Content-Type": "application/json"}
-    elif provider == "anthropic":
-        url = "https://api.anthropic.com/v1/messages"
-        payload = {
-            "model": model,
-            "max_tokens": 2048,
-            "system": system,
-            "messages": [{"role": "user", "content": full_user}],
-        }
-        headers = {
-            "Content-Type": "application/json",
-            "x-api-key": api_key,
-            "anthropic-version": "2023-06-01",
-        }
     elif provider == "openai":
         url = "https://api.openai.com/v1/chat/completions"
         payload = {
@@ -91,12 +78,6 @@ def call_provider(
             p.get("text", "")
             for p in data["candidates"][0]["content"]["parts"]
         )
-    if provider == "anthropic":
-        return "".join(
-            b.get("text", "")
-            for b in data["content"]
-            if b.get("type") == "text"
-        )
     return data["choices"][0]["message"]["content"]
 
 
@@ -113,7 +94,7 @@ def monkey_ball_verify_server(reply: str, context: str) -> Dict[str, Any]:
     quotes = re.findall(r'"([^"]{14,220})"', reply)
     verified, flagged = [], []
     for q in quotes:
-        if norm(q) in norm_ctx:
+        if (normalized := norm(q)) and normalized in norm_ctx:
             verified.append(q)
         else:
             flagged.append(q)
@@ -212,9 +193,10 @@ def make_handler(html_path: pathlib.Path, audit_log: pathlib.Path):
 def main() -> None:
     """Start the loopback server and open the workbench in a browser."""
     base = resource_dir()
-    html_path = base / "Folklore_Atlas_Workbench.html"
-    if not html_path.exists():
-        html_path = base.parent / "Folklore_Atlas_Workbench.html"
+    if getattr(sys, "frozen", False):
+        html_path = base / "Folklore_Atlas_Workbench.html"
+    else:
+        html_path = base.parents[2] / "docs" / "folklore-workbench.html"
     audit_log = pathlib.Path.home() / "FolkloreAtlas_ThesisAuditLedger.jsonl"
     server = ThreadingHTTPServer(
         ("127.0.0.1", 0), make_handler(html_path, audit_log)

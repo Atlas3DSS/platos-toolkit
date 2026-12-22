@@ -7,10 +7,11 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-copy /Y ..\Folklore_Atlas_Workbench.html Folklore_Atlas_Workbench.html >nul
+cd /d "%~dp0"
+copy /Y "..\..\..\docs\folklore-workbench.html" Folklore_Atlas_Workbench.html >nul || exit /b 1
 python -m pip install --quiet --upgrade pyinstaller
 python -m PyInstaller --noconfirm --onefile --windowed --name FolkloreAtlas --add-data "Folklore_Atlas_Workbench.html;." folklore_atlas_desktop.py
 echo.
 echo DONE! Your standalone Windows app is ready at: dist\FolkloreAtlas.exe
-echo Double-click dist\FolkloreAtlas.exe to launch with Google/Anthropic/OpenAI Monkey-Ball support!
+echo Double-click dist\FolkloreAtlas.exe to launch with Google or OpenAI support.
 pause

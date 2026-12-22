@@ -64,7 +64,8 @@ class TestPlatosToolkit(unittest.TestCase):
     def test_tools_json_schema(self) -> None:
         """Check the catalog license and minimum collection sizes."""
         d = json.loads((ROOT / "docs/tools.json").read_text(encoding="utf-8"))
-        self.assertEqual(d["license"], "Apache-2.0")
+        license_id = (ROOT / "LICENSE").read_text().splitlines()[0].split()[-1]
+        self.assertEqual(d["license"], license_id)
         self.assertGreaterEqual(len(d["plato_family"]), 4)
         self.assertGreaterEqual(len(d["atomic_tools"]), 4)
         self.assertGreaterEqual(len(d["upstream_inspirations"]), 5)
@@ -105,6 +106,42 @@ class TestPlatosToolkit(unittest.TestCase):
         self.assertTrue(ok["monkey_ball_passed"])
         self.assertFalse(bad["monkey_ball_passed"])
         self.assertEqual(bad["quotes_unverified_flagged"], 1)
+
+    def test_workbench_provider_boundary(self) -> None:
+        """Ignore obsolete browser settings and reject unsupported proxy requests."""
+        from unittest.mock import Mock, patch
+
+        sys.path.insert(0, str(ROOT / "tools/folklore_atlas/windows_app"))
+        import folklore_atlas_desktop as fad
+
+        with patch.object(fad.urllib.request, "urlopen") as request:
+            with self.assertRaisesRegex(ValueError, "Unsupported provider"):
+                fad.call_provider("anthropic", "", "", "", "", "")
+            request.assert_not_called()
+
+        sys.path.insert(0, str(ROOT / "tools/folklore_atlas"))
+        import build_global_folklore_workbench as builder
+
+        output = Mock()
+        builder.build_global_monkeyball_workbench_html(
+            builder.build_global_rrh_analysis(),
+            builder.analyze_corpus(builder.FMW_CORPUS),
+            output,
+        )
+        html = (ROOT / "docs/folklore-workbench.html").read_text(encoding="utf-8")
+        self.assertEqual(output.write_text.call_args.args[0], html)
+        self.assertNotRegex(html, r"(?i)anthropic|claude")
+        script = html[html.index("const DEFAULT_MODELS"):html.index("function saveAgentConfig")]
+        subprocess.run(["node", "-e", """
+            const assert = require("node:assert/strict");
+            const localStorage = { getItem: k => k === "fa_provider" ? "anthropic" : null };
+            const document = { getElementById: () => ({ classList: {toggle() {}} }) };
+        """ + script + """
+            selectProvider(selectedProvider);
+            assert.equal(selectedProvider, "google");
+            selectProvider("openai");
+            assert.equal(selectedProvider, "openai");
+        """], check=True)
 
     def test_composers_logic_and_folklore_imports(self) -> None:
         """Exercise the audio guard and the bundled folklore corpus."""

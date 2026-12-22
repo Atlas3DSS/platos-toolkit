@@ -1,14 +1,14 @@
 {
   "schema_version": "platos_toolkit_index_v1",
   "updated_utc": "2026-12-20T04:43:00Z",
-  "license": "Apache-2.0",
+  "license": "LicenseRef-Apache-2.0-WITH-MITNC-1.0",
   "plato_family": [
     {
       "id": "platos-toolkit",
       "name": "Plato's Toolkit",
       "url": "https://github.com/Atlas3DSS/platos-toolkit",
       "live_url": "https://atlas3dss.github.io/platos-toolkit/",
-      "summary": "Flagship Apache-2.0 hub of atomic geometry, acoustic physics, routing, and comparative folklore tools plus full upstream inspiration index."
+      "summary": "Atlas tools for sound, routing and comparative reading."
     },
     {
       "id": "platos-phonograph",
@@ -26,10 +26,10 @@
     },
     {
       "id": "platos-key",
-      "name": "Plato's Key (SwiGLU Pullback)",
+      "name": "Atlas SwiGLU Pullback",
       "url": "https://github.com/Atlas3DSS/platos-key-swiglu-pullback",
       "live_url": "https://github.com/Atlas3DSS/platos-key-swiglu-pullback",
-      "summary": "Exact geometric pullback probes across gated MLP layers."
+      "summary": "Read and write probes extending Stanford Hazy Research's Plato's Key."
     },
     {
       "id": "gutenbergs-manifold",
@@ -37,7 +37,7 @@
       "url": "https://github.com/Atlas3DSS/gutenbergs-manifold",
       "live_url": "https://github.com/Atlas3DSS/gutenbergs-manifold",
       "license": "MITNC-1.0",
-      "summary": "Lossless H(Z|X)=0 manifold-aware tokenization with on-disk open linguistic priors (PanPhon, PHOIBLE, WOLD, WikiPron, CMUdict, Lexique, UCD), Cowan-4 bounded charge+spin partials, and live-silicon falsifications."
+      "summary": "Reversible text encoding and optional linguistic priors."
     },
     {
       "id": "monkey-fleas",
@@ -45,60 +45,66 @@
       "url": "https://github.com/Atlas3DSS/monkey-fleas",
       "live_url": "https://github.com/Atlas3DSS/monkey-fleas",
       "license": "MITNC-1.0",
-      "summary": "Plank-scale deterministic entropy gating, bit-exact 32-bit rANS packing, Q16.32 error-feedback integer online heads, and O(1) Verified-Ledger host coupling."
+      "summary": "Entropy gates, compression experiments and small adapter tests."
     }
   ],
   "atomic_tools": [
     {
       "id": "composers_logic_pack",
-      "name": "Composer's Logic Pack (6 Patent-Free Layers)",
+      "name": "Composer's Logic Pack",
       "path": "tools/composers_logic_pack/",
-      "summary": "20 diachronic tuning lattices, Plomp-Levelt/Sethares roughness, Bjorklund rhythms, fail-closed Lossless-Before-Projection guard, O(d) Shared-Center Bounce Test, Multi-Scale Subspace Parliamentarian, and verified SO(4) oHC collar."
+      "summary": "Tuning tables, rhythms, audio filename checks, projection and four-stream mixing."
     },
     {
       "id": "modal_physics_codec",
       "name": "Modal-Physics Acoustic Codec Litmus",
       "path": "tools/modal_physics_codec/",
-      "summary": "1960-1995 source-filter and digital modal resonator suite on 48 kHz 24-bit FLAC: Tuvan Khoomei/Sygyt/Kargyraa, Renaissance Quarter-Comma Meantone (1523), and 8 ancient physical resonators."
+      "summary": "Source-filter and resonator tests on synthesized sounds."
     },
     {
       "id": "crossover_knee",
       "name": "Crossover Knee & Slotine Gear-Clearance Clutch",
       "path": "tools/crossover_knee/",
-      "summary": "Empirically maps M80 Discrete Ratchet vs M81 Continuous Ball (kappa*=0.236), Mono vs Microkernel cardinality (K*=2), and smooth Slotine clutch clearance with live r_slop(t) binding alarm."
+      "summary": "Synthetic tracker comparisons and a smooth switching rule."
     },
     {
       "id": "folklore_atlas",
       "name": "Global Folklore & Literature Atlas Workbench",
       "path": "tools/folklore_atlas/",
       "live_url": "folklore-workbench.html",
-      "summary": "Zero-math-required, full-prose offline workbench (Global 6-Region Red Riding Hood + Fairies/Magic/Witchcraft + Massive Lit-Review Conjecture Tester + Monkey-Ball-guarded Google/Anthropic/OpenAI hooks + Windows .exe kit)."
+      "summary": "Offline reading, motif counts and optional online queries to Google or OpenAI."
     }
   ],
   "upstream_inspirations": [
     {
+      "name": "Plato's Key (Stanford Hazy Research)",
+      "url": "https://hazyresearch.stanford.edu/platos-key",
+      "repo": "https://github.com/HazyResearch/platos-key",
+      "theme": "Alignment of frozen model states"
+    },
+    {
       "name": "Thinking Machines Lab: TinkerBench",
       "url": "https://thinkingmachines.ai/news/tinkerbench/",
       "repo": "https://github.com/thinking-machines-lab/tinkerbench",
-      "theme": "Pareto lift & loop-escape -> inverted into $0 Bubble-Off / Call-Out triage"
+      "theme": "Evaluation cost and loop diagnostics"
     },
     {
       "name": "JoDD: Joint Discrete Diffusion (arXiv:2612.29437)",
       "url": "https://arxiv.org/abs/2612.29437",
       "repo": "https://github.com/yhsure/joint-discrete-diffusion",
-      "theme": "O(LV) low-rank non-negative CRF head (Lean 4 proved) -> assimilated with hard t==0 veto masks"
+      "theme": "Low-rank chain models"
     },
     {
       "name": "CORTEX Paper X / SymbioteAI v1.0",
       "url": "https://jacksonjp0311-gif.github.io/cortex-artificial-cognition/symbiotic-artificial-cognition.html",
       "repo": "https://github.com/jacksonjp0311-gif/cortex-artificial-cognition",
-      "theme": "Cross-species Attention-vs-SSM immune trigger + Law 19C OOD BIOS + anti-collapse referee"
+      "theme": "Disagreement between model architectures"
     },
     {
       "name": "Implicit Neural Tokenizers (arXiv:2612.26601)",
       "url": "https://bmin.ai/ints",
       "repo": "https://github.com/bminixhofer/implicit-neural-tokenizers",
-      "theme": "Continuous tokenization benchmarks -> motivated local multi-chart flat-map switching"
+      "theme": "Continuous tokenization"
     },
     {
       "name": "Classic Prior Art (1523-1997)",

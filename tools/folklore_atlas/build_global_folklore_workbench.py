@@ -356,8 +356,6 @@ def build_global_rrh_analysis() -> Dict[str, Any]:
         },
     }
 
-    # Global universality audit table (which motifs are TRULY global across 6
-    # regions vs local European print inventions!)
     regions_all = [
         "Europe",
         "East Asia",
@@ -390,15 +388,7 @@ def build_global_rrh_analysis() -> Dict[str, Any]:
             {r["continent"] for r in recs if r["tehrani_traits"][tk] == 1}
         )
         miss_regions = [rg for rg in regions_all if rg not in hit_regions]
-        scope = (
-            "GLOBAL UNIVERSAL CORE (6/6 Regions)"
-            if len(hit_regions) >= 5
-            else (
-                "TRANS-REGIONAL CLUSTER (2-4 Regions)"
-                if len(hit_regions) >= 2
-                else "LOCAL / PRINT-ERA INVENTION (1 Region)"
-            )
-        )
+        scope = "Observed in this selection" if hit_regions else "No match in this selection"
         global_motif_audit.append(
             {
                 "trait_key": tk,
@@ -447,7 +437,7 @@ def plot_global_rrh(rrh: Dict[str, Any], out_png: pathlib.Path) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(19.0, 6.0), dpi=160)
     fig.suptitle(
         "Global Little Red Riding Hood (ATU 333 / 123) Across 6 World "
-        "Regions: What Is Truly Global vs. Late European Print Invention",
+        "Regions: Coverage in this sample",
         fontsize=12.5,
         fontweight="bold",
         y=0.98,
@@ -584,7 +574,7 @@ def plot_global_rrh(rrh: Dict[str, Any], out_png: pathlib.Path) -> None:
     )
     ax.grid(True, axis="y", linestyle=":", alpha=0.6)
 
-    # Panel C: Global Universality Test (How Many of 6 World Regions Carry
+    # Panel C: Sample coverage (How Many of 6 World Regions Carry
     # Each Motif?)
     ax = axes[2]
     gma = rrh["global_motif_audit"]
@@ -602,7 +592,7 @@ def plot_global_rrh(rrh: Dict[str, Any], out_png: pathlib.Path) -> None:
     ax.set_xticks([0, 1, 2, 3, 4, 5, 6])
     ax.set_xlabel("World Regions Carrying Motif (out of 6)")
     ax.set_title(
-        "C. Global Test: Universal Core vs. Print Myth", fontweight="bold"
+        "C. Motif coverage by region", fontweight="bold"
     )
     for i, r in enumerate(gma):
         tag = f"{r['coverage_count']}/6"
@@ -757,10 +747,7 @@ font-weight: 600; color: var(--accent2); margin-top: 8px; }}
 <body>
 <header>
   <h1>Folklore &amp; Literature Atlas Workbench (Global Edition)</h1>
-  <p>Windows Offline Research Suite &middot; Full Verbatim Prose Preserved \
-&middot; Zero Math Needed &middot; Global 6-Region Red Riding Hood Demo + \
-Fairies/Magic/Witchcraft + Monkey-Ball-Guarded AI Agent (Google / Anthropic / \
-OpenAI)</p>
+  <p>Compare the supplied texts offline. The optional assistant sends text to Google or OpenAI.</p>
 </header>
 
 <div class="tabs" role="tablist">
@@ -768,10 +755,9 @@ OpenAI)</p>
 Riding Hood Demo (11 Versions, 6 Regions)</button>
   <button class="tab-btn" onclick="showTab('fmw', this)">2. Fairies, Magic \
 &amp; Witchcraft (12 Primary Texts)</button>
-  <button class="tab-btn" onclick="showTab('litreview', this)">3. Massive \
-Lit-Review &amp; Global Conjecture Tester</button>
+  <button class="tab-btn" onclick="showTab('litreview', this)">3. Compare texts</button>
   <button class="tab-btn" onclick="showTab('agent', this)">4. AI Research \
-Assistant (Google / Anthropic / OpenAI + Monkey Ball)</button>
+Assistant (Google / OpenAI)</button>
   <button class="tab-btn" onclick="showTab('custom', this)">5. Analyze Your \
 Own Manuscript &amp; Export</button>
 </div>
@@ -783,17 +769,7 @@ Own Manuscript &amp; Export</button>
       <h2>Little Red Riding Hood (ATU 333 / 123) Across All 6 World \
 Regions</h2>
       <div class="callout">
-        <strong>The Global Discovery in Plain English:</strong> Across \
-<strong>6 world regions</strong> (Europe, East Asia, Africa, Middle East, \
-South Asia, and the Americas), oral traditions share two deep bones: <em>a \
-devouring predator in domestic disguise</em> AND <em>the child or elder \
-rescuing themselves by sheer wit</em> (rope on a plum tree, tree-hoist \
-basket, baobab escape, rolling gourd, flint knife). By contrast, the \
-<strong>Red Hood</strong> (Perrault, 1697), the <strong>Male Huntsman \
-Savior</strong> (Grimm, 1812), and the <strong>Obedience Lecture</strong> \
-exist in <strong>only 1 region (late European print!)</strong>. Click any of \
-the 11 versions below to read the full prose side-by-side with its global \
-footprint.
+        <strong>Who rescues the child?</strong> Compare the rope in the Story of Grandmother with the huntsman in Grimm. Each region counts once if any selected version carries a motif. A count cannot date its origin.
       </div>
       <div class="pill-list" id="rrhPills"></div>
       <div class="grid2">
@@ -813,18 +789,16 @@ Clades, Orange/Red = European Print Drift)</h3>
     </div>
 
     <div class="card">
-      <h2>Global Universality Test vs. Print-Era Erasure</h2>
+      <h2>Motifs in the eleven selected accounts</h2>
       <div class="grid2">
         <div>
-          <h3>Which Motifs Are Truly Global (Out of 6 Regions)?</h3>
+          <h3>How many regions have at least one match?</h3>
           <div id="rrhGlobalAudit"></div>
-          <h3 style="margin-top:16px;">Oral Root Continuity vs. European \
-Print Erasure</h3>
+          <h3 style="margin-top:16px;">Oral and printed accounts</h3>
           <div id="rrhErasureCards"></div>
         </div>
         <div>
-          <h3>Exact 11-Version Motif Ledger (Never Hiding, Never \
-Overstating)</h3>
+          <h3>Motifs by version</h3>
           <div style="overflow-x:auto;"><table \
 id="rrhTraitTable"></table></div>
         </div>
@@ -838,15 +812,7 @@ id="rrhTraitTable"></table></div>
       <h2>Fairies, Magic &amp; Witchcraft Atlas: Hollow Hill, Charm Verse, \
 Courtroom &amp; Victorian Parlor</h2>
       <div class="callout">
-        <strong>What this map exposes for folklore research:</strong> (1) \
-Victorian parlor flower-fairies did not gently adapt pre-modern \
-Scottish/Irish <em>Good Neighbours</em> (<em>Tam Lin</em>, <em>Thomas the \
-Rhymer</em>, Rev. Robert Kirk 1691, Yeats 1888) &mdash; they \
-<strong>structurally erased</strong> the threshold-danger and iron-taboo \
-axis. (2) Inside Scottish witch-trial testimony (<em>Isobel Gowdie, \
-1662</em>), the color-coded reader below pins down the exact lines where the \
-court clerk's legal demonology (red) collides with the speaker's vernacular \
-fairy-hill and hare-charm voice (green).
+        <strong>Read the testimony.</strong> In the Isobel Gowdie selection, compare the marked legal and vernacular terms. The colors follow word lists. They cannot identify who supplied a phrase.
       </div>
       <div class="pill-list" id="fmwPills"></div>
       <div class="grid2">
@@ -863,7 +829,7 @@ Gold = Victorian Moralization</span></p>
         <div>
           <h3>6-Axis Literary Profile</h3>
           <div id="fmwBars"></div>
-          <h3 style="margin-top:14px;">Exact Verbatim Thompson F/D/G Motif \
+          <h3 style="margin-top:14px;">Candidate Thompson F/D/G Motif \
 Citations</h3>
           <div id="fmwMotifs" style="max-height:220px;overflow-y:auto;"></div>
         </div>
@@ -889,15 +855,9 @@ Citations</h3>
   <!-- TAB 3: MASSIVE LIT-REVIEW & GLOBAL CONJECTURE TESTER -->
   <section id="tab-litreview" class="section">
     <div class="card">
-      <h2>Massive Literature-Review &amp; Global Conjecture Tester</h2>
+      <h2>Keyword comparison by region</h2>
       <div class="callout">
-        <strong>Built for testing a global folklore theory honestly:</strong> \
-Drop an entire batch of `.txt` / `.md` reading notes, collected tales, or \
-articles below (select 10, 50, or 200 files at once!), type your conjecture \
-and the keywords/motifs your theory predicts, and this tool immediately maps \
-<strong>which world regions support your theory, which regions contradict or \
-complicate it (never hiding counter-examples!), and exports a spreadsheet + \
-bibliography table</strong>.
+        <strong>Compare two word lists.</strong> The labels SUPPORTS and COUNTER_EXAMPLE count matches per hundred words. Read each passage before assigning it evidentiary weight.
       </div>
       <div class="grid2">
         <div>
@@ -926,7 +886,7 @@ AI Assistant).</p>
           <input type="file" id="batchFilesInput" multiple \
 accept=".txt,.md,.csv">
           <p class="meta" id="batchStatus" style="margin-top:8px;">Loaded: \
-<strong>23 built-in global primary texts</strong> (6 world regions) + 0 local \
+<strong>23 supplied texts</strong> (6 world regions) + 0 local \
 files.</p>
           <button class="btn" onclick="runGlobalConjectureAudit()">Test My \
 Conjecture Across Global Corpus</button>
@@ -957,55 +917,35 @@ id="conjTable"></table></div>
     </div>
   </section>
 
-  <!-- TAB 4: MONKEY-BALL-WRAPPED AI RESEARCH AGENT (GOOGLE / ANTHROPIC / \
-OPENAI) -->
+  <!-- TAB 4: OPTIONAL ONLINE ASSISTANT -->
   <section id="tab-agent" class="section">
     <div class="card">
-      <h2>AI Research Assistant Inside a Monkey Ball Safety Collar</h2>
+      <h2>AI Research Assistant</h2>
       <div class="callout guard">
-        <strong>Why there is a "Monkey Ball" around the AI agent:</strong> \
-Ordinary AI chatbots happily invent fake folktale quotes, flatten regional \
-differences, and agree with whatever theory you suggest. Inside this \
-workbench, every reply from <strong>Google Gemini</strong>, <strong>Anthropic \
-Claude</strong>, or <strong>OpenAI</strong> passes through an automatic \
-<strong>Monkey Ball Verification Shell</strong>:
-        <br>1. <strong>Zero-Fake-Quote Check:</strong> Every quoted phrase \
-the AI outputs is automatically checked word-for-word against your actual \
-loaded texts. Invented quotes get flagged in red immediately.
-        <br>2. <strong>Counter-Example Mandate:</strong> The agent is \
-required to report <em>both</em> global support AND specific regional \
-exceptions/counter-examples &mdash; never overstating universality.
-        <br>3. <strong>Full Prose Preserved:</strong> Asks for rich literary \
-close reading (never robotic bullet-slop), while logging a permanent \
-verifiable thesis audit trail.
+        <strong>Before sending</strong><br>
+        The provider receives your question and up to the first 15 documents.
+        The offline preview needs no account. Saving a key stores it in browser local storage.
+        The desktop server logs a prompt preview and the audit locally.
+        <br><strong>Read the cited passage.</strong> The check looks for spans of 14 to 220
+        characters between straight double quotes. It compares normalized ASCII letters and
+        digits and looks for words such as "however". A match cannot establish attribution
+        or a genuine objection.
       </div>
 
-      <h3>Step 1: Connect Your Own Account (Stored Locally on Your Computer \
-Only)</h3>
-      <div class="grid3" style="margin-bottom:14px;">
+      <h3>Step 1. Choose a provider</h3>
+      <div class="grid2" style="margin-bottom:14px;">
         <div class="prov-card active" id="prov-google" \
 onclick="selectProvider('google')">
           <strong>Google (Gemini)</strong>
-          <div class="meta">Uses your Google AI Studio account key (free tier \
-&amp; paid). Works directly in browser OR desktop .exe!</div>
+          <div class="meta">Use a Google AI Studio key in the browser or desktop app.</div>
           <div class="meta" style="margin-top:4px;"><a \
 href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get \
 Google API Key &nearr;</a></div>
         </div>
-        <div class="prov-card" id="prov-anthropic" \
-onclick="selectProvider('anthropic')">
-          <strong>Anthropic (Claude)</strong>
-          <div class="meta">Uses your Anthropic Console account key. Best for \
-nuanced literary close reading.</div>
-          <div class="meta" style="margin-top:4px;"><a \
-href="https://console.anthropic.com/settings/keys" target="_blank" \
-rel="noopener">Get Anthropic API Key &nearr;</a></div>
-        </div>
         <div class="prov-card" id="prov-openai" \
 onclick="selectProvider('openai')">
           <strong>OpenAI (ChatGPT / GPT)</strong>
-          <div class="meta">Uses your OpenAI Platform account key. Great for \
-fast comparative lit-review sweeps.</div>
+          <div class="meta">Use an OpenAI Platform key with the desktop server.</div>
           <div class="meta" style="margin-top:4px;"><a \
 href="https://platform.openai.com/api-keys" target="_blank" \
 rel="noopener">Get OpenAI API Key &nearr;</a></div>
@@ -1017,7 +957,7 @@ rel="noopener">Get OpenAI API Key &nearr;</a></div>
           <label class="meta"><strong>Your Account API Key (saved only in \
 this browser/PC):</strong></label>
           <input type="password" id="apiKeyInput" placeholder="Paste your \
-Google, Anthropic, or OpenAI key here...">
+Google or OpenAI key here...">
           <div style="margin-top:8px;">
             <label class="meta"><strong>Model:</strong></label>
             <input type="text" id="modelNameInput" value="gemini-2.5-flash">
@@ -1055,8 +995,7 @@ Monkey Ball Collar (No Key Needed)</button>
       <div id="agentReplyProse" class="prose-box" \
 style="max-height:480px;white-space:pre-wrap;"></div>
       <details>
-        <summary>Inspect Monkey Ball Verification Receipt (Exact Quote Check \
-+ Collar Telemetry)</summary>
+        <summary>Inspect normalized matches and caveat keywords</summary>
         <pre id="monkeyBallReceipt" style="background:#f4efe4;padding:12px;\
 border-radius:6px;overflow-x:auto;font-size:0.82rem;"></pre>
       </details>
@@ -1069,7 +1008,7 @@ border-radius:6px;overflow-x:auto;font-size:0.82rem;"></pre>
       <h2>Analyze Any Single Folk Tale, Ballad, Witch-Trial Transcript, or \
 Thesis Draft</h2>
       <p class="meta">Paste full text below or open any `.txt` / `.md` file \
-from your PC. Preserves 100% of your prose, highlights exact Thompson motifs \
+from your PC. Preserves 100% of your prose, marks possible Thompson motifs \
 with line numbers, detects collector/clerk voice shifts, and exports directly \
 to Excel CSV, JSON, or LaTeX.</p>
       <input type="file" id="fileInput" accept=".txt,.md,.csv" \
@@ -1313,7 +1252,7 @@ DATA.rrh.global_motif_audit.map(r => {{
     return `<div class="bar-row"><div><strong>${{r.trait_label}}</strong> \
 &rarr; <span class="${{cls}}">${{r.coverage_count}}/6 regions \
 (${{r.verdict}})</span><div class="meta">Present: \
-${{r.regions_present.join(', ')}} | Absent: ${{r.regions_absent.join(', ') || \
+${{r.regions_present.join(', ')}} | No sample match: ${{r.regions_absent.join(', ') || \
 'None'}}</div></div></div>`;
   }}).join('');
   document.getElementById('rrhErasureCards').innerHTML = \
@@ -1492,13 +1431,13 @@ rRate: Number(rRate.toFixed(2)), pHits, rHits, status}};
 value, regSupported, totalRegions: regKeys.length, byRegion, rows}};
   document.getElementById('conjResultsCard').style.display = 'block';
   document.getElementById('conjVerdictBox').innerHTML =
-    `<strong>Conjecture Scope Audit:</strong> Supported in \
+    `<strong>Keyword counts.</strong> More primary hits in at least one text in \
 <strong>${{regSupported}} of ${{regKeys.length}} world regions</strong>, with \
-explicit counter-examples / rival overlays found in <strong>${{regCounter}} \
+rival matches leading or tied in <strong>${{regCounter}} \
 region(s)</strong> (<strong>${{rows.filter(r=>r.status==='SUPPORTS').\
-length}}</strong> supporting texts vs. \
+length}}</strong> primary matches vs. \
 <strong>${{rows.filter(r=>r.status==='COUNTER_EXAMPLE').length}}</strong> \
-counter-examples across ${{rows.length}} documents).`;
+rival matches across ${{rows.length}} documents).`;
 
   document.getElementById('conjRegionBars').innerHTML = regKeys.map(k => {{
     const o = byRegion[k];
@@ -1552,21 +1491,20 @@ function sendConjectureToAgent() {{
     `Across our ${{lastConjReport.rows.length}} texts \
 (${{lastConjReport.regSupported}}/${{lastConjReport.totalRegions}} regions \
 showing support), ` +
-    `write a rich, publishable literature-review synthesis quoting verbatim \
+    `compare the accounts quoting verbatim \
 phrases from the loaded corpus, AND explicitly analyze the strongest \
 counter-examples and historical gaps so I never overclaim universality.`;
   showTab('agent', document.querySelectorAll('.tab-btn')[3]);
 }}
 
-// ---- TAB 4: MONKEY-BALL-WRAPPED AI RESEARCH ASSISTANT (GOOGLE / ANTHROPIC \
-/ OPENAI) ----
-let selectedProvider = localStorage.getItem('fa_provider') || 'google';
-const DEFAULT_MODELS = {{ google: 'gemini-2.5-flash', anthropic: \
-'claude-sonnet-4-20250514', openai: 'gpt-4.1-mini' }};
+// ---- TAB 4: OPTIONAL ONLINE ASSISTANT ----
+const DEFAULT_MODELS = {{ google: 'gemini-2.5-flash', openai: 'gpt-4.1-mini' }};
+let selectedProvider = localStorage.getItem('fa_provider');
 
 function selectProvider(p) {{
+  if (!Object.prototype.hasOwnProperty.call(DEFAULT_MODELS, p)) p = 'google';
   selectedProvider = p;
-  ['google','anthropic','openai'].forEach(k => \
+  Object.keys(DEFAULT_MODELS).forEach(k => \
 document.getElementById('prov-'+k).classList.toggle('active', k === p));
   document.getElementById('modelNameInput').value = \
 localStorage.getItem('fa_model_'+p) || DEFAULT_MODELS[p];
@@ -1597,7 +1535,7 @@ async function checkLocalProxy() {{
       LOCAL_PROXY_AVAILABLE = true;
       document.getElementById('proxyStatus').innerHTML = '<span \
 class="verdict-good">Windows Desktop Monkey-Ball Server Active</span> \
-(Zero-CORS direct support for Google, Anthropic, AND OpenAI!)';
+(Google and OpenAI)';
       return;
     }}
   }} catch (e) {{}}
@@ -1605,15 +1543,10 @@ class="verdict-good">Windows Desktop Monkey-Ball Server Active</span> \
   document.getElementById('proxyStatus').innerHTML = 'Standalone Offline HTML \
 Mode (Google Gemini works directly here; run \
 <strong>FolkloreAtlas.exe</strong> or <code>Launch_Folklore_Atlas.bat</code> \
-for zero-CORS Anthropic &amp; OpenAI!).';
+for OpenAI).';
 }}
 
 function verifyMonkeyBallReply(replyText, corpusDocs) {{
-  // Monkey Ball Verification Collar:
-  // 1. Extract every quoted span ("..." >= 14 chars) and verify \
-exact/normalized substring match in corpus!
-  // 2. Check whether counter-examples / limitations are explicitly addressed \
-(anti-overclaiming!).
   const norm = s => s.toLowerCase().replace(/[^a-z0-9\\s]/g, ' \
 ').replace(/\\s+/g, ' ').trim();
   const fullNorm = corpusDocs.map(d => ({{title: d.title, n: norm(d.text)}}));
@@ -1622,7 +1555,7 @@ m[1]);
   const verified = [], unverified = [];
   rawQuotes.forEach(q => {{
     const nq = norm(q);
-    const hit = fullNorm.find(d => d.n.includes(nq));
+    const hit = nq && fullNorm.find(d => d.n.includes(nq));
     if (hit) verified.push({{quote: q, source: hit.title}});
     else unverified.push(q);
   }});
@@ -1643,22 +1576,19 @@ print/i.test(replyText);
 function renderMonkeyBallOutput(replyText, corpusDocs, providerLabel) {{
   const audit = verifyMonkeyBallReply(replyText, corpusDocs);
   document.getElementById('agentOutputCard').style.display = 'block';
-  const qBadge = audit.quotes_unverified_flagged === 0
-    ? `<span class="mb-badge mb-pass">QUOTES VERIFIED: \
-${{audit.quotes_verified}}/${{audit.quotes_checked}} EXACT</span>`
-    : `<span class="mb-badge mb-block">HALLUCINATION CAUGHT: \
-${{audit.quotes_unverified_flagged}} UNVERIFIED QUOTE(S)</span>`;
+  const qBadge = audit.quotes_checked === 0
+    ? '<span class="mb-badge">NO ELIGIBLE QUOTES</span>'
+    : `<span class="mb-badge">NORMALIZED MATCHES ${{audit.quotes_verified}}/${{audit.quotes_checked}}</span>`;
   const cBadge = audit.counter_example_discipline_ok
-    ? `<span class="mb-badge mb-pass">COUNTER-EXAMPLES PRESENT</span>`
-    : `<span class="mb-badge mb-block">WARNING: NO COUNTER-EXAMPLES \
-MENTIONED</span>`;
+    ? '<span class="mb-badge">CAVEAT KEYWORD FOUND</span>'
+    : '<span class="mb-badge">NO CAVEAT KEYWORD</span>';
   document.getElementById('monkeyBallAuditBar').className = 'callout ' + \
 (audit.monkey_ball_passed ? 'guard' : 'alert');
   document.getElementById('monkeyBallAuditBar').innerHTML =
     `<strong>Monkey Ball Verification Collar (${{providerLabel}}):</strong> \
 ${{qBadge}} ${{cBadge}}` +
     (audit.quotes_unverified_flagged > 0 ? `<div class="meta" \
-style="margin-top:6px;color:#9c2b2b;">Flagged quotes not found verbatim in \
+style="margin-top:6px;color:#9c2b2b;">Unmatched spans in \
 your loaded texts: ${{audit.flagged_unverified_quotes.map(q=>'"'+q+'"').\
 join(' | ')}}</div>` : '');
   document.getElementById('agentReplyProse').textContent = replyText;
@@ -1669,29 +1599,9 @@ JSON.stringify(audit, null, 2);
 function runOfflineDemoAudit() {{
   const docs = getAllCorpusDocs();
   const sample =
-    `Across our 6-region oral corpus, the deep structural core of ATU 333 / \
-123 is NOT the red hood or the huntsman, but sensory detection of a disguised \
-predator and the protagonist's own wit.\n\n` +
-    `In the pre-literary French oral Story of Grandmother, the girl escapes \
-entirely without rescue: "Once outside in the yard, the clever girl untied \
-the wool rope from her ankle and knotted it fast to a stout plum tree, then \
-ran swiftly home to safety all on her own." ` +
-    `Across the globe in East Asian Grandaunt Tiger, the sisters similarly \
-save themselves: "Three times they hoisted the greedy tiger and let go of the \
-rope until the beast fell dead upon the stones; the children saved themselves \
-entirely by their own wit and solidarity." ` +
-    `In Africa (Zimwi), the children detect the beast's disguise and escape \
-up a baobab tree, and in the Americas, children cut through the basket straps \
-with flint.\n\n` +
-    `Crucial Counter-Examples and Historical Caveats (Never Overstating): \
-First, Perrault (1697) explicitly breaks the self-rescue pattern by having \
-the wolf devour her permanently and inventing the red hood ("chaperon rouge") \
-as a Versailles salon warning. Second, the Brothers Grimm (1812) replace \
-self-rescue with external state/male rescue ("the huntsman took a pair of \
-scissors and cut open the sleeping wolf's stomach"). Third, Egbert of Liege \
-(1023 CE) carries a red baptismal tunic without any grandmother disguise at \
-all, cautioning against flattening medieval protective-garment lore into a \
-single monolithic origin.`;
+    `In the Story of Grandmother, "the clever girl untied the wool rope from her ankle". ` +
+    `However, in the Grimm account the huntsman intervenes. ` +
+    `Who acts in each telling? The answer changes even within the European selection.`;
   renderMonkeyBallOutput(sample, docs, 'Offline Monkey-Ball Demonstration');
 }}
 
@@ -1699,23 +1609,16 @@ async function runMonkeyBallAgent() {{
   const key = document.getElementById('apiKeyInput').value.trim();
   const model = document.getElementById('modelNameInput').value.trim();
   const prompt = document.getElementById('agentPrompt').value.trim();
-  if (!key) {{ alert('Please paste your Google, Anthropic, or OpenAI API key \
+  if (!key) {{ alert('Please paste your Google or OpenAI API key \
 first (or click "Preview Monkey Ball Collar" for an offline demo).'); return; \
 }}
   const docs = getAllCorpusDocs();
   const contextBlock = docs.slice(0, 15).map(d => `[SOURCE: ${{d.title}} | \
 REGION: ${{d.region}}]\\n${{d.text}}`).join('\\n\\n');
   const systemContract =
-    "You are a scholarly Folklore & Comparative Literature Research Assistant \
-operating inside a strict Monkey Ball Verification Collar. " +
-    "RULES: (1) Write in rich, clear humanities prose suitable for a graduate \
-thesis or literature professor (never dry bullet slop). " +
-    "(2) ONLY place double quotation marks around EXACT verbatim substrings \
-copied word-for-word from the provided source texts below (every quoted span \
-is audited automatically; invented quotes fail!). " +
-    "(3) Always evaluate global reach honestly: report BOTH supporting \
-regions AND explicit counter-examples, regional absences, or editorial/print \
-distortions. Never overclaim universality.";
+    "Compare the supplied passages. Write in clear prose. " +
+    "Use double quotes only for exact words from the supplied texts. " +
+    "Identify exceptions and limit conclusions to the supplied texts.";
 
   document.getElementById('agentOutputCard').style.display = 'block';
   document.getElementById('agentReplyProse').textContent = 'Consulting ' + \
@@ -1749,9 +1652,7 @@ prompt}}]}}]}})
 error');
       reply = j.candidates[0].content.parts.map(p => p.text).join('');
     }} else {{
-      throw new Error('For Anthropic Claude or OpenAI GPT without browser \
-CORS blocks, launch FolkloreAtlas.exe (or Launch_Folklore_Atlas.bat) so the \
-local Windows Monkey-Ball server handles the API call securely on 127.0.0.1!');
+      throw new Error('OpenAI requires the desktop server. Launch FolkloreAtlas.exe or Launch_Folklore_Atlas.bat.');
     }}
     renderMonkeyBallOutput(reply, docs, selectedProvider.toUpperCase() + ' / \
 ' + model);
