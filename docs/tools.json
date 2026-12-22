@@ -32,6 +32,14 @@
       "summary": "Read and write probes extending Stanford Hazy Research's Plato's Key."
     },
     {
+      "id": "maze-nogood-boundary-transfer",
+      "name": "Blind-Box Two-Sided Logical Maze",
+      "url": "https://github.com/Atlas3DSS/maze-nogood-boundary-transfer",
+      "live_url": "https://github.com/Atlas3DSS/maze-nogood-boundary-transfer",
+      "license": "Apache-2.0",
+      "summary": "0-bit-to-UX blind-box logical maze (geometry, law, medicine, stories, personal): required true-fact sacrifice, load-bearing false witnesses, kaleidoscope local charts, and 4-LLM live silicon."
+    },
+    {
       "id": "gutenbergs-manifold",
       "name": "Gutenberg's Manifold (Plato's Lenses / Crayons / Voice Box)",
       "url": "https://github.com/Atlas3DSS/gutenbergs-manifold",
