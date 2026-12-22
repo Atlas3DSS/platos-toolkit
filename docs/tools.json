@@ -1,6 +1,6 @@
 {
   "schema_version": "platos_toolkit_index_v1",
-  "updated_utc": "2026-12-20T04:43:00Z",
+  "updated_utc": "2026-12-22T02:40:00Z",
   "license": "LicenseRef-Apache-2.0-WITH-MITNC-1.0",
   "plato_family": [
     {
@@ -38,6 +38,14 @@
       "live_url": "https://github.com/Atlas3DSS/gutenbergs-manifold",
       "license": "MITNC-1.0",
       "summary": "Reversible text encoding and optional linguistic priors."
+    },
+    {
+      "id": "gutenbergs-slide-deck",
+      "name": "Gutenberg's Slide Deck",
+      "url": "https://github.com/Atlas3DSS/gutenbergs-slide-deck",
+      "live_url": "https://github.com/Atlas3DSS/gutenbergs-slide-deck",
+      "license": "Apache-2.0",
+      "summary": "Atomic multi-prior Bullion flat-map tools, TLPQ rank-knee preset dials (r=1,2,4), INT4 slide packer, and Monkey Graph walker across 27 pre-1925 public-domain voices."
     },
     {
       "id": "monkey-fleas",
