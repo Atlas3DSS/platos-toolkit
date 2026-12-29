@@ -1,6 +1,6 @@
 {
   "schema_version": "platos_toolkit_index_v1",
-  "updated_utc": "2026-12-22T02:40:00Z",
+  "updated_utc": "2026-12-29T17:36:00Z",
   "license": "LicenseRef-Apache-2.0-WITH-MITNC-1.0",
   "plato_family": [
     {
@@ -82,6 +82,12 @@
       "name": "Crossover Knee & Slotine Gear-Clearance Clutch",
       "path": "tools/crossover_knee/",
       "summary": "Synthetic tracker comparisons and a smooth switching rule."
+    },
+    {
+      "id": "monkey_trainer",
+      "name": "Monkey Trainer (M108 BNTC Collar & Zero-Flip Scale Loop)",
+      "path": "tools/monkey_trainer/",
+      "summary": "Bounded-needle two-stop continuous authority collar, 2x2 attribution, and zero-flip scale training reference."
     },
     {
       "id": "folklore_atlas",

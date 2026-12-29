@@ -49,7 +49,7 @@ On [417 speech units](https://github.com/Atlas3DSS/platos-key-swiglu-pullback/tr
 
 [Schindler (2612.15723)](https://arxiv.org/abs/2612.15723) asks whether a recipient reads a newly taught fact. Catalán tests [unlearning with PK-Audit (2612.18595)](https://arxiv.org/abs/2612.18595) and [cross-modal transfer (2612.22508)](https://arxiv.org/abs/2612.22508). Compare [Ide et al.'s weight-edit files](https://github.com/KohsukeIde/next-token-diffs), [Vernij's Plato's Imprint](https://github.com/divergentlabsxyz/platos-imprint), [Pantha's Weightmap](https://github.com/NISH1001/weightmap) and [Zheng's unpaired iKey](https://github.com/kunwuz/ikey). We agree that the choice of donor matters. Remove it, retest the target, then count damage on neighboring examples.
 
-- [quotient-manifold-bridges](https://github.com/Atlas3DSS/quotient-manifold-bridges) records four failed global Ridge gates. In Wall 5, raw sums first lost to baseline at two adapters on Qwen and three on Llama. [tools/crossover_knee](tools/crossover_knee/) tests switching on synthetic signals. A stable switch offers no guarantee about a weight edit.
+- [quotient-manifold-bridges](https://github.com/Atlas3DSS/quotient-manifold-bridges) records four failed global Ridge gates. In Wall 5, raw sums first lost to baseline at two adapters on Qwen and three on Llama. [tools/crossover_knee](tools/crossover_knee/) tests switching on synthetic signals, and [tools/monkey_trainer](tools/monkey_trainer/) provides the canonical Monkey Trainer (`M108`) bounded-needle two-stop continuous (`BNTC`) collar and zero-flip scale reference with its falsified boundaries locked off by default. A stable switch offers no guarantee about a weight edit.
 - [monkey-fleas](https://github.com/Atlas3DSS/monkey-fleas) tests small updates. REINFORCE-K scored `0/8` unseen exact answers against `5/8` supervised. In [hutter-t0-eprocess-sheaf-blind-twin, M96](https://github.com/Atlas3DSS/hutter-t0-eprocess-sheaf-blind-twin/blob/df504f3aad3995e6e31c0618e640d50ed8eda214/evidence/wtd_w4_m96_rg_monad_ratchet_v100.json), offline distillation from a weaker frozen teacher cost `+0.00964` bits per byte against direct training. Those are two different failures.
 - [frm-tools](https://github.com/Atlas3DSS/frm-tools) can freeze the comparison, [frm-experiment-viewer](https://github.com/Atlas3DSS/frm-experiment-viewer) shows outstanding tests, and [frm-falsified-maybes](https://github.com/Atlas3DSS/frm-falsified-maybes) indexes negative results. Try [Claire Wang's controls](https://github.com/HazyResearch/platos-key/blob/main/docs/archive.md#claire-wangs-sciscape-series) before assigning credit to the rotation. These are suggestions for a joint test. We have no replication of these papers to report.
 
@@ -106,7 +106,7 @@ Open [the workbench](docs/folklore-workbench.html) for offline reading. The opti
 
 The reference environment is Ubuntu 24.04 on x86-64 with Python 3.12,
 NumPy 2.4.3, PyTorch 2.9.1, Matplotlib 3.10.8 and Node.js 26.12.1.
-All 18 tests run on CPU. Node.js checks the embedded JavaScript, and GNU
+All 24 tests run on CPU. Node.js checks the embedded JavaScript, and GNU
 Coreutils provides `sha256sum`. The offline HTML workbench only needs a
 browser.
 
@@ -157,12 +157,13 @@ the tests.
    node --version
    ```
 
-3. Run all four suites from the repository root. After installation,
+3. Run all five suites from the repository root. After installation,
    verification works offline. Expect 6 repository checks, 5 composer
-   tests, 3 crossover tests and 4 codec tests, with no failures or skips.
+   tests, 3 crossover tests, 4 codec tests and 6 monkey trainer tests,
+   with no failures or skips.
 
    ```bash
-   for suite in tests tools/composers_logic_pack tools/crossover_knee tools/modal_physics_codec
+   for suite in tests tools/composers_logic_pack tools/crossover_knee tools/modal_physics_codec tools/monkey_trainer
    do
        python -B -W error -m unittest discover -s "$suite" -p 'test_*.py' -v || exit 1
    done
