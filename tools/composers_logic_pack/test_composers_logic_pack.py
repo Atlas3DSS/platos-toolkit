@@ -197,6 +197,206 @@ class TestComposersLogicPack(unittest.TestCase):
         self.assertLess(det_err, 1e-5)
         Y.sum().backward()
 
+    def test_layer5_spectral_anisotropy_readout_gate_aniso_vs_iso(
+        self,
+    ) -> None:
+        """Verify KT-1 detects 87% top-k anisotropy and fixes Aniso->Iso."""
+        rng = np.random.default_rng(2026)
+        d_sem = 64
+        d_nuis = 16
+        d_tot = 128
+        n_tr, n_te = 320, 120
+
+        s_all = rng.standard_normal((n_tr + n_te, d_sem))
+        n_a = rng.standard_normal((n_tr + n_te, d_nuis))
+        n_b = rng.standard_normal((n_tr + n_te, d_nuis))
+        q_a_orth, _ = np.linalg.qr(rng.standard_normal((d_tot, d_tot)))
+        q_b_orth, _ = np.linalg.qr(rng.standard_normal((d_tot, d_tot)))
+
+        # Model B puts ~87% of variance into its 16 unaligned nuisance PCs
+        sig_nuis_b = float(np.sqrt((d_sem * 0.87) / (d_nuis * 0.13)))
+        x_a_raw = np.zeros((n_tr + n_te, d_tot))
+        x_a_raw[:, :d_nuis] = 1.0 * n_a
+        x_a_raw[:, d_nuis : d_nuis + d_sem] = 1.0 * s_all
+        x_a_raw += 0.25 * rng.standard_normal((n_tr + n_te, d_tot))
+        x_a = x_a_raw @ q_a_orth.T
+
+        x_b_raw = np.zeros((n_tr + n_te, d_tot))
+        x_b_raw[:, :d_nuis] = sig_nuis_b * n_b
+        x_b_raw[:, d_nuis : d_nuis + d_sem] = 1.0 * s_all
+        x_b_raw += 0.25 * rng.standard_normal((n_tr + n_te, d_tot))
+        x_b = x_b_raw @ q_b_orth.T
+
+        sem_basis_a = q_a_orth[:, d_nuis : d_nuis + d_sem]
+        sem_basis_b = q_b_orth[:, d_nuis : d_nuis + d_sem]
+
+        # Aniso(B) -> Iso(A): global-scale Procrustes collapses; (I-P_nuis) &
+        # Ridge must recover >= +0.25 cosine.
+        res_aniso_to_iso = l5.spectral_anisotropy_readout_gate(
+            donor_train=x_b[:n_tr],
+            recipient_train=x_a[:n_tr],
+            donor_eval=x_b[n_tr:],
+            recipient_eval=x_a[n_tr:],
+            top_k=d_nuis,
+            eval_subspace_basis=sem_basis_a,
+        )
+        self.assertTrue(res_aniso_to_iso["anisotropy_risk_flagged"])
+        self.assertTrue(res_aniso_to_iso["aniso_to_iso_regime"])
+        self.assertGreater(res_aniso_to_iso["donor_v_k"], 0.80)
+        self.assertLess(res_aniso_to_iso["recipient_v_k"], 0.50)
+        self.assertLess(
+            res_aniso_to_iso["donor_erank"],
+            res_aniso_to_iso["recipient_erank"],
+        )
+        self.assertEqual(
+            res_aniso_to_iso["nuisance_projected_procrustes"][
+                "nuisance_rank_used"
+            ],
+            d_nuis,
+        )
+        self.assertGreaterEqual(
+            res_aniso_to_iso["nuisance_proj_gain_cos"], 0.25
+        )
+        self.assertGreaterEqual(res_aniso_to_iso["ridge_gain_cos"], 0.25)
+        self.assertTrue(res_aniso_to_iso["gate_passed"])
+
+        # Iso(A) -> Aniso(B): reproduces direction asymmetry in raw Procrustes
+        res_iso_to_aniso = l5.spectral_anisotropy_readout_gate(
+            donor_train=x_a[:n_tr],
+            recipient_train=x_b[:n_tr],
+            donor_eval=x_a[n_tr:],
+            recipient_eval=x_b[n_tr:],
+            top_k=d_nuis,
+            eval_subspace_basis=sem_basis_b,
+        )
+        self.assertFalse(res_iso_to_aniso["aniso_to_iso_regime"])
+        self.assertGreater(
+            res_iso_to_aniso["procrustes_global_scale"]["subspace_cos"],
+            res_aniso_to_iso["procrustes_global_scale"]["subspace_cos"] + 0.20,
+        )
+
+        # Explicit nuisance_basis recovers semantic subspace cleanly
+        nuis_basis_b = q_b_orth[:, :d_nuis]
+        res_explicit = l5.spectral_anisotropy_readout_gate(
+            donor_train=x_b[:n_tr],
+            recipient_train=x_a[:n_tr],
+            donor_eval=x_b[n_tr:],
+            recipient_eval=x_a[n_tr:],
+            top_k=d_nuis,
+            nuisance_basis=nuis_basis_b,
+            eval_subspace_basis=sem_basis_a,
+        )
+        self.assertGreater(
+            res_explicit["nuisance_projected_procrustes"]["subspace_cos"],
+            0.80,
+        )
+
+    def test_layer5_spectral_gate_iso_nonregression_and_no_leakage(
+        self,
+    ) -> None:
+        """Verify Iso->Iso non-regression, zero eval leakage, and validation."""
+        rng = np.random.default_rng(77)
+        d_sem = 48
+        d_nuis = 12
+        d_tot = 96
+        n_tr, n_te = 240, 80
+
+        s_all = rng.standard_normal((n_tr + n_te, d_sem))
+        q1, _ = np.linalg.qr(rng.standard_normal((d_tot, d_tot)))
+        q2, _ = np.linalg.qr(rng.standard_normal((d_tot, d_tot)))
+
+        a_raw = np.zeros((n_tr + n_te, d_tot))
+        a_raw[:, :d_nuis] = rng.standard_normal((n_tr + n_te, d_nuis))
+        a_raw[:, d_nuis : d_nuis + d_sem] = s_all
+        a_raw += 0.2 * rng.standard_normal((n_tr + n_te, d_tot))
+        x1 = a_raw @ q1.T
+
+        b_raw = np.zeros((n_tr + n_te, d_tot))
+        b_raw[:, :d_nuis] = rng.standard_normal((n_tr + n_te, d_nuis))
+        b_raw[:, d_nuis : d_nuis + d_sem] = s_all
+        b_raw += 0.2 * rng.standard_normal((n_tr + n_te, d_tot))
+        x2 = b_raw @ q2.T
+
+        sem_basis_2 = q2[:, d_nuis : d_nuis + d_sem]
+        res_iso = l5.spectral_anisotropy_readout_gate(
+            donor_train=x1[:n_tr],
+            recipient_train=x2[:n_tr],
+            donor_eval=x1[n_tr:],
+            recipient_eval=x2[n_tr:],
+            top_k=d_nuis,
+            eval_subspace_basis=sem_basis_2,
+        )
+        self.assertFalse(res_iso["anisotropy_risk_flagged"])
+        self.assertEqual(
+            res_iso["nuisance_projected_procrustes"]["nuisance_rank_used"], 0
+        )
+        self.assertGreaterEqual(res_iso["nuisance_proj_gain_cos"], -0.02)
+        self.assertGreaterEqual(res_iso["ridge_gain_cos"], -0.02)
+        self.assertTrue(res_iso["gate_passed"])
+
+        # Pure orthogonal rotation: all three methods recover cosine ~ 1.0
+        z_all = rng.standard_normal((200, 32))
+        rot_true, _ = np.linalg.qr(rng.standard_normal((32, 32)))
+        z_rot = z_all @ rot_true.T
+        res_exact = l5.spectral_anisotropy_readout_gate(
+            z_all[:150], z_rot[:150], z_all[150:], z_rot[150:], top_k=8
+        )
+        self.assertGreater(
+            res_exact["procrustes_global_scale"]["full_cos"], 0.999
+        )
+        self.assertGreater(res_exact["regularized_ridge"]["full_cos"], 0.995)
+        self.assertTrue(res_exact["gate_passed"])
+        res_exact_unreg = l5.spectral_anisotropy_readout_gate(
+            z_all[:150],
+            z_rot[:150],
+            z_all[150:],
+            z_rot[150:],
+            top_k=8,
+            ridge_alpha=0.0,
+        )
+        self.assertGreater(
+            res_exact_unreg["regularized_ridge"]["full_cos"], 0.9999
+        )
+
+        # Zero transductive leakage: perturbing eval must not alter train stats
+        res_mut = l5.spectral_anisotropy_readout_gate(
+            donor_train=x1[:n_tr],
+            recipient_train=x2[:n_tr],
+            donor_eval=x1[n_tr:] * 100.0 + 50.0,
+            recipient_eval=x2[n_tr:] * -3.0,
+            top_k=d_nuis,
+            eval_subspace_basis=sem_basis_2,
+        )
+        self.assertEqual(res_iso["donor_erank"], res_mut["donor_erank"])
+        self.assertEqual(res_iso["donor_v_k"], res_mut["donor_v_k"])
+        self.assertEqual(
+            res_iso["procrustes_global_scale"]["global_scale_s"],
+            res_mut["procrustes_global_scale"]["global_scale_s"],
+        )
+
+        # Input validation checks
+        with self.assertRaises(ValueError):
+            l5.spectral_anisotropy_readout_gate(
+                x1[:1], x2[:1], x1[n_tr:], x2[n_tr:]
+            )
+        with self.assertRaises(ValueError):
+            l5.spectral_anisotropy_readout_gate(
+                x1[:n_tr], x2[:n_tr], x1[n_tr:], x2[n_tr:], top_k=0
+            )
+        with self.assertRaises(ValueError):
+            l5.spectral_anisotropy_readout_gate(
+                x1[:n_tr], x2[:n_tr], x1[n_tr:], x2[n_tr:], ridge_alpha=-0.1
+            )
+
+        # Regression sanity on existing empirical_archive_hole_score
+        p_mat = rng.normal(size=(20, 16))
+        p_mat /= np.linalg.norm(p_mat, axis=1, keepdims=True)
+        mu = p_mat.mean(axis=0)
+        mu /= np.linalg.norm(mu)
+        a_locked = np.tile(mu, (20, 1))
+        hole_res = l5.empirical_archive_hole_score(p_mat, a_locked)
+        self.assertEqual(hole_res["classification"], "HOLE")
+
 
 if __name__ == "__main__":
     unittest.main()

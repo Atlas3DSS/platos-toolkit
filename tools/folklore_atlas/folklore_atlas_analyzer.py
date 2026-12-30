@@ -11,10 +11,11 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import pathlib
 import re
 from collections import Counter
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Sequence, Set, Tuple
 
 import numpy as np
 
@@ -942,6 +943,562 @@ def compute_pca_2d(vectors: np.ndarray) -> Tuple[np.ndarray, List[float]]:
     coords = Xc @ Vt[:2].T
     var = (S**2) / max(float(np.sum(S**2)), 1e-12)
     return coords, [round(float(var[0]), 4), round(float(var[1]), 4)]
+
+
+CANONICAL_BOUNCE_SPECS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
+    "victorian_bowdlerization_of_fairy_lore": (
+        (
+            "fairy_01_tam_lin_child39",
+            "fairy_02_thomas_rhymer_child37",
+            "fairy_03_robert_kirk_secret_commonwealth_1691",
+            "fairy_04_yeats_irish_sidhe_1888",
+        ),
+        ("fairy_05_victorian_parlor_flower_fairy",),
+    ),
+    "inquisitorial_overwrite_of_fairy_lore": (
+        (
+            "fairy_01_tam_lin_child39",
+            "fairy_02_thomas_rhymer_child37",
+            "fairy_03_robert_kirk_secret_commonwealth_1691",
+            "fairy_04_yeats_irish_sidhe_1888",
+        ),
+        (
+            "witch_10_king_james_daemonologie_1597",
+            "witch_11_malleus_maleficarum_1487",
+            "witch_12_salem_examination_1692",
+        ),
+    ),
+    "isobel_gowdie_hybrid_bridge": (
+        (
+            "fairy_01_tam_lin_child39",
+            "fairy_02_thomas_rhymer_child37",
+            "fairy_03_robert_kirk_secret_commonwealth_1691",
+            "fairy_04_yeats_irish_sidhe_1888",
+        ),
+        ("witch_09_isobel_gowdie_1662",),
+    ),
+    "yeats_continuity_with_kirk_1691": (
+        ("fairy_03_robert_kirk_secret_commonwealth_1691",),
+        ("fairy_04_yeats_irish_sidhe_1888",),
+    ),
+}
+
+
+def _compile_axis_lexicons(
+    dropped_triggers: Set[Tuple[str, str]] | None = None,
+) -> Dict[str, List[re.Pattern[str]]]:
+    """Compile axis regexes excluding any held-out (axis, pattern) pairs."""
+    excluded = dropped_triggers or set()
+    return {
+        ax: [
+            re.compile(pat, re.I)
+            for pat in AXIS_LEXICONS[ax]
+            if (ax, pat) not in excluded
+        ]
+        for ax in AXIS_NAMES
+    }
+
+
+def _select_top_dropout_triggers(
+    corpus: Sequence[Dict[str, str]],
+    dropout_fraction: float,
+    dropout_scope: str,
+) -> Tuple[Set[Tuple[str, str]], List[Dict[str, Any]], int, List[Dict[str, Any]]]:
+    """Deterministically rank and select top-frequency lexical triggers."""
+    axis_hits: List[Tuple[int, str, str]] = []
+    for ax in AXIS_NAMES:
+        for pat in AXIS_LEXICONS[ax]:
+            rx = re.compile(pat, re.I)
+            cnt = sum(len(rx.findall(doc["text"])) for doc in corpus)
+            if cnt > 0:
+                axis_hits.append((cnt, ax, pat))
+
+    n_active = len(axis_hits)
+    selected: List[Tuple[int, str, str]] = []
+    if dropout_fraction > 0.0 and n_active > 0:
+        if dropout_scope == "global":
+            axis_hits.sort(key=lambda item: (-item[0], item[1], item[2]))
+            n_drop = max(1, int(math.ceil(dropout_fraction * n_active)))
+            selected = axis_hits[: min(n_drop, n_active)]
+        elif dropout_scope == "per_axis":
+            by_ax: Dict[str, List[Tuple[int, str, str]]] = {}
+            for item in axis_hits:
+                by_ax.setdefault(item[1], []).append(item)
+            for ax in AXIS_NAMES:
+                items = by_ax.get(ax, [])
+                if not items:
+                    continue
+                items.sort(key=lambda item: (-item[0], item[2]))
+                n_drop = max(1, int(math.ceil(dropout_fraction * len(items))))
+                selected.extend(items[: min(n_drop, len(items))])
+        else:
+            raise ValueError(
+                "dropout_scope must be 'global' or 'per_axis', "
+                f"got {dropout_scope!r}"
+            )
+
+    dropped_set = {(ax, pat) for _, ax, pat in selected}
+    dropped_meta = [
+        {"axis": ax, "pattern": pat, "corpus_hits": int(cnt)}
+        for cnt, ax, pat in selected
+    ]
+
+    # Also audit top-frequency Thompson motif triggers for provenance.
+    motif_hits: List[Tuple[int, str, str]] = []
+    for mid, spec in THOMPSON_MOTIFS.items():
+        for pat in spec["patterns"]:
+            rx = re.compile(pat, re.I)
+            cnt = sum(len(rx.findall(doc["text"])) for doc in corpus)
+            if cnt > 0:
+                motif_hits.append((cnt, mid, pat))
+    motif_hits.sort(key=lambda item: (-item[0], item[1], item[2]))
+    n_motif_drop = (
+        max(1, int(math.ceil(dropout_fraction * len(motif_hits))))
+        if (dropout_fraction > 0.0 and motif_hits)
+        else 0
+    )
+    dropped_motif_meta = [
+        {"motif_id": mid, "pattern": pat, "corpus_hits": int(cnt)}
+        for cnt, mid, pat in motif_hits[:n_motif_drop]
+    ]
+    return dropped_set, dropped_meta, n_active, dropped_motif_meta
+
+
+def _precompute_line_table(
+    corpus: Sequence[Dict[str, str]],
+    compiled_lexicons: Dict[str, List[re.Pattern[str]]],
+) -> Tuple[
+    List[List[str]],
+    np.ndarray,
+    List[Tuple[float, str]],
+    Dict[str, List[int]],
+]:
+    """Precompute per-line tokens, raw axis hits, and seam register values."""
+    line_words: List[List[str]] = []
+    line_counts_rows: List[List[int]] = []
+    line_seam_info: List[Tuple[float, str]] = []
+    doc_line_indices: Dict[str, List[int]] = {}
+
+    for doc in corpus:
+        lines = [ln.strip() for ln in doc["text"].splitlines() if ln.strip()]
+        idxs: List[int] = []
+        for ln in lines:
+            words = tokenize_words(ln)
+            n_words = max(1, len(words))
+            counts = [
+                sum(len(rx.findall(ln)) for rx in compiled_lexicons[ax])
+                for ax in AXIS_NAMES
+            ]
+            # Per-line X3 bigram cadence bonus matches compute_6axis_vector.
+            bigrams = Counter(zip(words, words[1:]))
+            rep_bg = sum(v - 1 for v in bigrams.values() if v >= 2)
+            x3_line = counts[2] + int(round(0.45 * rep_bg))
+            dens = [
+                100.0 * (x3_line if i == 2 else counts[i]) / n_words
+                for i in range(len(AXIS_NAMES))
+            ]
+            vern = dens[0] + dens[1] + dens[2] + dens[3]
+            inst = dens[4]
+            vict = dens[5]
+            balance = vern - (inst + vict)
+            dom = "VERNACULAR_FOLK"
+            if inst > vern and inst >= vict:
+                dom = "INQUISITORIAL_LEGAL"
+            elif vict > vern and vict > inst:
+                dom = "VICTORIAN_PARLOR"
+
+            idxs.append(len(line_words))
+            line_words.append(words)
+            line_counts_rows.append(counts)
+            line_seam_info.append((balance, dom))
+        doc_line_indices[doc["id"]] = idxs
+
+    line_counts = (
+        np.asarray(line_counts_rows, dtype=np.float64)
+        if line_counts_rows
+        else np.zeros((0, len(AXIS_NAMES)), dtype=np.float64)
+    )
+    return line_words, line_counts, line_seam_info, doc_line_indices
+
+
+def _doc_unit_vector_from_line_indices(
+    idxs: Sequence[int],
+    line_words: Sequence[Sequence[str]],
+    line_counts: np.ndarray,
+) -> np.ndarray:
+    """Reconstruct exact compute_6axis_vector unit vector from line indices."""
+    if not idxs:
+        return np.zeros(len(AXIS_NAMES), dtype=np.float64)
+    words: List[str] = []
+    for idx in idxs:
+        words.extend(line_words[idx])
+    n_words = max(1, len(words))
+    counts = line_counts[list(idxs)].sum(axis=0).copy()
+    bigrams = Counter(zip(words, words[1:]))
+    rep_bg = sum(v - 1 for v in bigrams.values() if v >= 2)
+    counts[2] += int(round(0.45 * rep_bg))
+    dens = 100.0 * counts / n_words
+    nrm = float(np.linalg.norm(dens))
+    return (dens / nrm) if nrm > 1e-12 else np.zeros_like(dens)
+
+
+def _seam_summary_from_line_indices(
+    idxs: Sequence[int],
+    line_seam_info: Sequence[Tuple[float, str]],
+) -> Dict[str, Any]:
+    """Summarize voice-seam friction, span, split jump, and switches."""
+    if not idxs:
+        return {
+            "n_lines": 0,
+            "max_seam_friction_r_slop": 0.0,
+            "voice_balance_span": 0.0,
+            "max_register_split_jump": 0.0,
+            "register_switches": 0,
+        }
+    bals = [line_seam_info[i][0] for i in idxs]
+    doms = [line_seam_info[i][1] for i in idxs]
+    r_slops = (
+        [abs(bals[i] - bals[i - 1]) for i in range(1, len(bals))]
+        if len(bals) > 1
+        else [0.0]
+    )
+    bal_arr = np.asarray(bals, dtype=np.float64)
+    max_split_jump = 0.0
+    for split in range(1, len(bals)):
+        jump = abs(float(np.mean(bal_arr[split:])) - float(np.mean(bal_arr[:split])))
+        if jump > max_split_jump:
+            max_split_jump = jump
+    switches = sum(
+        1 for i in range(1, len(doms)) if doms[i] != doms[i - 1]
+    )
+    return {
+        "n_lines": len(idxs),
+        "max_seam_friction_r_slop": round(float(max(r_slops)), 4),
+        "voice_balance_span": round(float(bal_arr.max() - bal_arr.min()), 4),
+        "max_register_split_jump": round(float(max_split_jump), 4),
+        "register_switches": int(switches),
+    }
+
+
+def _evaluate_bounces_for_line_map(
+    doc_ids: Sequence[str],
+    doc_line_map: Dict[str, List[int]],
+    line_words: Sequence[Sequence[str]],
+    line_counts: np.ndarray,
+    bounce_specs: Dict[str, Tuple[Sequence[str], Sequence[str]]],
+    shadow_threshold: float,
+) -> Dict[str, Dict[str, Any]]:
+    """Compute shared_center_erasure_bounce for each case study."""
+    by_id: Dict[str, np.ndarray] = {}
+    vecs = []
+    for did in doc_ids:
+        u = _doc_unit_vector_from_line_indices(
+            doc_line_map[did], line_words, line_counts
+        )
+        by_id[did] = u
+        vecs.append(u)
+    center = np.mean(vecs, axis=0)
+    out: Dict[str, Dict[str, Any]] = {}
+    for name, (src_ids, tgt_ids) in bounce_specs.items():
+        src_vec = np.mean([by_id[i] for i in src_ids], axis=0)
+        tgt_vec = np.mean([by_id[i] for i in tgt_ids], axis=0)
+        out[name] = shared_center_erasure_bounce(
+            center, src_vec, tgt_vec, shadow_threshold=shadow_threshold
+        )
+    return out
+
+
+def within_group_permutation_and_motif_holdout(
+    corpus: Sequence[Dict[str, str]] = CORPUS,
+    group_by: str = "domain",
+    n_permutations: int = 500,
+    seed: int = 2026,
+    dropout_fraction: float = 0.20,
+    dropout_scope: str = "global",
+    shadow_threshold: float = 0.20,
+    alpha: float = 0.01,
+    bounce_specs: Dict[str, Tuple[Sequence[str], Sequence[str]]] | None = None,
+    seam_doc_ids: Sequence[str] | None = None,
+) -> Dict[str, Any]:
+    """Run within-era/domain permutation and top-motif dropout kill-tests.
+
+    Applies two falsification controls to shared_center_erasure_bounce and
+    voice_seam_changepoint_scan:
+      1. Deterministic within-group line permutation (Mantel 1967; Guillot &
+         Rousset 2013; Reid 2026): pools and permutes lines across documents
+         inside each era/domain bucket while preserving per-document line
+         counts, reporting exact empirical p-values ((1 + hits) / (B + 1))
+         alongside radial_return_ratio and seam friction metrics.
+      2. Top-frequency lexical/motif trigger holdout (Thompson 1955-1958;
+         Reid 2026): drops the top dropout_fraction (default 20%) most
+         frequent active lexical triggers and verifies whether HOLE / SHADOW
+         classifications and voice seams remain invariant.
+    """
+    if not corpus:
+        raise ValueError("corpus must contain at least one document")
+    if n_permutations < 1:
+        raise ValueError("n_permutations must be >= 1")
+    if not (0.0 <= dropout_fraction < 1.0):
+        raise ValueError("dropout_fraction must be in [0.0, 1.0)")
+    if not (0.0 < alpha <= 1.0):
+        raise ValueError("alpha must be in (0.0, 1.0]")
+
+    doc_ids = [doc["id"] for doc in corpus]
+    id_set = set(doc_ids)
+    if len(id_set) != len(doc_ids):
+        raise ValueError("corpus document ids must be unique")
+    for doc in corpus:
+        if group_by not in doc:
+            raise ValueError(
+                f"group_by key {group_by!r} missing from doc {doc['id']!r}"
+            )
+
+    if bounce_specs is None:
+        canonical_needed = {
+            did
+            for pair in CANONICAL_BOUNCE_SPECS.values()
+            for side in pair
+            for did in side
+        }
+        if canonical_needed.issubset(id_set):
+            resolved_bounces: Dict[
+                str, Tuple[Sequence[str], Sequence[str]]
+            ] = {k: (list(v[0]), list(v[1])) for k, v in CANONICAL_BOUNCE_SPECS.items()}
+        else:
+            raise ValueError(
+                "bounce_specs must be provided for custom corpora without "
+                "canonical CORPUS document ids"
+            )
+    else:
+        resolved_bounces = {}
+        for name, (src_ids, tgt_ids) in bounce_specs.items():
+            if not src_ids or not tgt_ids:
+                raise ValueError(
+                    f"bounce_spec {name!r} must have non-empty source/target"
+                )
+            for did in list(src_ids) + list(tgt_ids):
+                if did not in id_set:
+                    raise ValueError(
+                        f"Unknown doc id {did!r} in bounce_spec {name!r}"
+                    )
+            resolved_bounces[name] = (list(src_ids), list(tgt_ids))
+
+    resolved_seam_ids = list(doc_ids) if seam_doc_ids is None else list(seam_doc_ids)
+    for did in resolved_seam_ids:
+        if did not in id_set:
+            raise ValueError(f"Unknown doc id {did!r} in seam_doc_ids")
+
+    # 1. Baseline precomputation (bit-identical to compute_6axis_vector)
+    full_lex = _compile_axis_lexicons()
+    line_words, line_counts, line_seam_info, doc_line_indices = (
+        _precompute_line_table(corpus, full_lex)
+    )
+    base_bounces = _evaluate_bounces_for_line_map(
+        doc_ids,
+        doc_line_indices,
+        line_words,
+        line_counts,
+        resolved_bounces,
+        shadow_threshold,
+    )
+    base_seams = {
+        did: _seam_summary_from_line_indices(
+            doc_line_indices[did], line_seam_info
+        )
+        for did in resolved_seam_ids
+    }
+
+    # 2. Top-dropout_fraction lexical/motif trigger holdout
+    dropped_set, dropped_meta, n_active, dropped_motif_meta = (
+        _select_top_dropout_triggers(corpus, dropout_fraction, dropout_scope)
+    )
+    holdout_lex = _compile_axis_lexicons(dropped_set)
+    ho_words, ho_counts, ho_seam_info, ho_doc_lines = _precompute_line_table(
+        corpus, holdout_lex
+    )
+    holdout_bounces = _evaluate_bounces_for_line_map(
+        doc_ids,
+        ho_doc_lines,
+        ho_words,
+        ho_counts,
+        resolved_bounces,
+        shadow_threshold,
+    )
+    holdout_seams = {
+        did: _seam_summary_from_line_indices(ho_doc_lines[did], ho_seam_info)
+        for did in resolved_seam_ids
+    }
+
+    # 3. Deterministic within-group line permutation null
+    groups: Dict[str, List[str]] = {}
+    for doc in corpus:
+        groups.setdefault(doc[group_by], []).append(doc["id"])
+
+    group_sizes = {
+        g: {
+            "n_docs": len(g_ids),
+            "n_lines": sum(len(doc_line_indices[did]) for did in g_ids),
+        }
+        for g, g_ids in groups.items()
+    }
+    singleton_groups = sorted(g for g, g_ids in groups.items() if len(g_ids) < 2)
+
+    null_bounce_ratios: Dict[str, List[float]] = {
+        name: [] for name in resolved_bounces
+    }
+    null_seam_slops: Dict[str, List[float]] = {
+        did: [] for did in resolved_seam_ids
+    }
+    null_seam_spans: Dict[str, List[float]] = {
+        did: [] for did in resolved_seam_ids
+    }
+    null_seam_jumps: Dict[str, List[float]] = {
+        did: [] for did in resolved_seam_ids
+    }
+
+    rng = np.random.default_rng(int(seed))
+    group_pools = {
+        g: [idx for did in g_ids for idx in doc_line_indices[did]]
+        for g, g_ids in groups.items()
+    }
+
+    for _ in range(n_permutations):
+        perm_line_map: Dict[str, List[int]] = {}
+        for g, g_ids in groups.items():
+            pool = group_pools[g]
+            order = rng.permutation(len(pool))
+            pos = 0
+            for did in g_ids:
+                cnt = len(doc_line_indices[did])
+                perm_line_map[did] = [pool[int(k)] for k in order[pos : pos + cnt]]
+                pos += cnt
+
+        perm_bounces = _evaluate_bounces_for_line_map(
+            doc_ids,
+            perm_line_map,
+            line_words,
+            line_counts,
+            resolved_bounces,
+            shadow_threshold,
+        )
+        for name in resolved_bounces:
+            null_bounce_ratios[name].append(
+                float(perm_bounces[name]["radial_return_ratio"])
+            )
+        for did in resolved_seam_ids:
+            sm = _seam_summary_from_line_indices(
+                perm_line_map[did], line_seam_info
+            )
+            null_seam_slops[did].append(float(sm["max_seam_friction_r_slop"]))
+            null_seam_spans[did].append(float(sm["voice_balance_span"]))
+            null_seam_jumps[did].append(float(sm["max_register_split_jump"]))
+
+    # 4. Assemble exact Monte Carlo p-values and holdout invariance verdicts
+    bounce_report: Dict[str, Dict[str, Any]] = {}
+    falsified_bounces: List[str] = []
+    for name in resolved_bounces:
+        obs_rec = base_bounces[name]
+        ho_rec = holdout_bounces[name]
+        obs_val = float(obs_rec["radial_return_ratio"])
+        null_arr = np.asarray(null_bounce_ratios[name], dtype=np.float64)
+        p_lo = float((1 + int(np.sum(null_arr <= obs_val))) / (n_permutations + 1))
+        p_hi = float((1 + int(np.sum(null_arr >= obs_val))) / (n_permutations + 1))
+        p_two = float(min(1.0, 2.0 * min(p_lo, p_hi)))
+        p_dir = (
+            p_lo
+            if obs_rec["classification"] == "HOLE_STRUCTURAL_ERASURE"
+            else p_hi
+        )
+        inv = bool(ho_rec["classification"] == obs_rec["classification"])
+        perm_ok = bool(p_dir <= alpha)
+        joint_ok = bool(inv and perm_ok)
+        if not joint_ok:
+            falsified_bounces.append(name)
+        bounce_report[name] = {
+            "radial_return_ratio": obs_rec["radial_return_ratio"],
+            "erasure_deficit": obs_rec["erasure_deficit"],
+            "classification": obs_rec["classification"],
+            "holdout_radial_return_ratio": ho_rec["radial_return_ratio"],
+            "holdout_classification": ho_rec["classification"],
+            "classification_invariant_under_holdout": inv,
+            "null_mean_return_ratio": round(float(null_arr.mean()), 4),
+            "null_std_return_ratio": round(float(null_arr.std()), 4),
+            "p_value_lower": round(p_lo, 5),
+            "p_value_upper": round(p_hi, 5),
+            "p_value_directional": round(p_dir, 5),
+            "p_value_two_sided": round(p_two, 5),
+            "passes_permutation_alpha": perm_ok,
+            "passes_joint_gate": joint_ok,
+        }
+
+    seam_report: Dict[str, Dict[str, Any]] = {}
+    for did in resolved_seam_ids:
+        obs_s = base_seams[did]
+        ho_s = holdout_seams[did]
+        arr_slop = np.asarray(null_seam_slops[did], dtype=np.float64)
+        arr_span = np.asarray(null_seam_spans[did], dtype=np.float64)
+        arr_jump = np.asarray(null_seam_jumps[did], dtype=np.float64)
+        p_slop = float(
+            (1 + int(np.sum(arr_slop >= obs_s["max_seam_friction_r_slop"])))
+            / (n_permutations + 1)
+        )
+        p_span = float(
+            (1 + int(np.sum(arr_span >= obs_s["voice_balance_span"])))
+            / (n_permutations + 1)
+        )
+        p_jump = float(
+            (1 + int(np.sum(arr_jump >= obs_s["max_register_split_jump"])))
+            / (n_permutations + 1)
+        )
+        seam_preserved = bool(
+            ho_s["max_seam_friction_r_slop"] > 0.0
+            and (
+                obs_s["register_switches"] == 0
+                or ho_s["register_switches"] >= 1
+            )
+        )
+        perm_ok = bool(p_slop <= alpha)
+        seam_report[did] = {
+            **obs_s,
+            "holdout_max_seam_friction_r_slop": ho_s[
+                "max_seam_friction_r_slop"
+            ],
+            "holdout_voice_balance_span": ho_s["voice_balance_span"],
+            "holdout_max_register_split_jump": ho_s["max_register_split_jump"],
+            "holdout_register_switches": ho_s["register_switches"],
+            "seam_preserved_under_holdout": seam_preserved,
+            "null_mean_max_r_slop": round(float(arr_slop.mean()), 4),
+            "null_mean_balance_span": round(float(arr_span.mean()), 4),
+            "null_mean_split_jump": round(float(arr_jump.mean()), 4),
+            "p_value_max_r_slop": round(p_slop, 5),
+            "p_value_balance_span": round(p_span, 5),
+            "p_value_split_jump": round(p_jump, 5),
+            "passes_permutation_alpha": perm_ok,
+            "passes_joint_gate": bool(seam_preserved and perm_ok),
+        }
+
+    return {
+        "group_by": group_by,
+        "n_permutations": int(n_permutations),
+        "seed": int(seed),
+        "dropout_fraction": float(dropout_fraction),
+        "dropout_scope": dropout_scope,
+        "alpha": float(alpha),
+        "n_active_axis_triggers": int(n_active),
+        "n_dropped_axis_triggers": len(dropped_meta),
+        "dropped_axis_triggers": dropped_meta,
+        "dropped_thompson_motif_triggers": dropped_motif_meta,
+        "group_sizes": group_sizes,
+        "singleton_groups": singleton_groups,
+        "bounce_kill_test": bounce_report,
+        "voice_seam_kill_test": seam_report,
+        "all_bounces_invariant_under_holdout": all(
+            v["classification_invariant_under_holdout"]
+            for v in bounce_report.values()
+        ),
+        "all_bounces_pass_joint_gate": len(falsified_bounces) == 0,
+        "falsified_bounces": falsified_bounces,
+    }
 
 
 def analyze_corpus(corpus: Sequence[Dict[str, str]]) -> Dict[str, Any]:

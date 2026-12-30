@@ -33,17 +33,17 @@ On [417 speech units](https://github.com/Atlas3DSS/platos-key-swiglu-pullback/tr
 
 ### Whose words are doing the work?
 
-[Fung & Omidvar (2612.12233)](https://arxiv.org/abs/2612.12233) change training corpora. [Reid's symposion](https://github.com/conorreid/symposion) crosses Ancient Greek and Classical Chinese. [Sapkovych](https://github.com/Nominy/platos-key-donors) supplies corpus-statistic donors and [Latrous](https://github.com/fantahub/platos-key-unused-vocab-slots) recruits unused vocabulary slots. We would hold out a translation before fitting any map and score the corpus-only donor on the same passages.
+[Fung & Omidvar (2612.12233)](https://arxiv.org/abs/2612.12233) change training corpora. [Reid's symposion](https://github.com/conorreid/symposion) (Ordos Research, Log-011) applies Stanford Hazy Research's Plato's Key protocol (Cheng et al., 2026) across zero-synthetic pre-modern Ancient Greek/Latin and Classical Chinese checkpoints (`Akhilleus` and `Dongpo`, `N=644` anchors): closed-form orthogonal Procrustes clears within-category-shuffled differential log-probability margins (`+0.155` nats, `23/24` pairs), while raw binary continuation flip rates remain near chance (`45.8%` to `52.1%`) under lexical prior asymmetry, contextual RSA drops within all four semantic strata despite higher global correlation, and `ChronoGPT-1999` readout drops (`13.5%` to `29.5%` span) under `87.03%` top-32 spectral anisotropy. [Sapkovych](https://github.com/Nominy/platos-key-donors) supplies corpus-statistic donors and [Latrous](https://github.com/fantahub/platos-key-unused-vocab-slots) recruits unused vocabulary slots. We would hold out a translation before fitting any map and score the corpus-only donor on the same passages.
 
 - [platos-kaleidoscope](https://github.com/Atlas3DSS/platos-kaleidoscope) held out one of six *Odyssey* translations at a time. Pooling five improved mean retrieval on four models. All three `k=64` cross-model gates failed.
 - [gutenbergs-manifold](https://github.com/Atlas3DSS/gutenbergs-manifold) checks which distinctions survive byte reconstruction. [gutenbergs-slide-deck](https://github.com/Atlas3DSS/gutenbergs-slide-deck) asks whether a word still separates writers. The larger multilingual sample broke our fixed four-split limit.
-- [tools/folklore_atlas](tools/folklore_atlas/) lets a reader check the wording. In the Story of Grandmother the girl unties the rope. In Grimm the huntsman intervenes. A shared tale label loses that difference.
+- [tools/folklore_atlas](tools/folklore_atlas/) lets a reader check the wording. In the Story of Grandmother the girl unties the rope. In Grimm the huntsman intervenes. A shared tale label loses that difference. `within_group_permutation_and_motif_holdout` adds deterministic within-domain/era line-permutation `p`-values and a top-20% lexical-trigger dropout check to `shared_center_erasure_bounce` and `voice_seam_changepoint_scan`.
 
 ### What carries a voice?
 
 [Chen & Li, Can a Voice Change Its Medium? (2612.01594)](https://arxiv.org/abs/2612.01594) study a learned speech bridge. [Gölge](https://erogol.com/2026/12/02/matching-audio-codec-representations-without-training) found ridge stronger than rotation on the tested speech task. [m-e-acc & Pope, Plato's Ears](https://huggingface.co/m-e-acc/platos-ears) graft audio into frozen language models. [@Orwelian84](https://x.com/Orwelian84/status/2133265520032203137) reports speech transfer.
 
-[tools/composers_logic_pack](tools/composers_logic_pack/) supplies tuning, rhythm and prosody controls. [tools/modal_physics_codec](tools/modal_physics_codec/) synthesizes known partials. [platos-phonograph](https://github.com/Atlas3DSS/platos-phonograph) and [Flashlight](https://github.com/Atlas3DSS/platos-flashlight-audio-manifold-demos) let readers listen and inspect representations. We would match speaker and carrier, then change one partial. A detected harmonic alone tells us little about a listener's judgment.
+[tools/composers_logic_pack](tools/composers_logic_pack/) supplies tuning, rhythm and prosody controls; `spectral_anisotropy_readout_gate` in [layer 5](tools/composers_logic_pack/layer5_bounce_and_parliamentarian.py) measures donor/recipient effective rank (`erank`) and top-`k` variance concentration (`v_k`) and compares orthogonal Procrustes + global Frobenius scale against `(I - P_nuis)` nuisance-projected Procrustes and regularized Ridge readout. [tools/modal_physics_codec](tools/modal_physics_codec/) synthesizes known partials. [platos-phonograph](https://github.com/Atlas3DSS/platos-phonograph) and [Flashlight](https://github.com/Atlas3DSS/platos-flashlight-audio-manifold-demos) let readers listen and inspect representations. We would match speaker and carrier, then change one partial. A detected harmonic alone tells us little about a listener's judgment.
 
 ### What remains after the donor goes away?
 
@@ -88,6 +88,14 @@ print(int(scores["kaleidoscope_multiera_score"] > max(scores["single_era_scores"
 PY
 ```
 
+### Three-gate Plato's Key causal transfer guardrail
+
+Any causal transfer claim evaluated under Stanford Hazy Research's Plato's Key protocol (Cheng et al., 2026) and cited or replicated here must pass three joint gates:
+
+1. **Continuation-disjoint anchors and leak-free splits:** zero verbatim anchor-token overlap with held-out continuation strings, and strictly training-only mean-centering and PCA inside every held-out or leave-one-out split (no transductive PCA).
+2. **Raw flip rate, denominator transparency, and stratified nulls:** report raw nats, the self-swap denominator, pair-balanced raw binary flip rate (`>= 65%` on prior-balanced continuations or `> +10pp` over mean-erasure `mu_B`), and pair-clustered differential margin over a within-category-shuffled null; report within-stratum correlation alongside global Mantel `r`.
+3. **Fluency and collateral damage:** open-ended continuation perplexity and KL divergence to clean output on non-target continuations within pre-registered bounds.
+
 ## What We Cannot Say
 
 Our measurements do not establish a universal map, safe steering or the historical origin of a motif. We treat this field rule (M97) as open to challenge.
@@ -106,7 +114,7 @@ Open [the workbench](docs/folklore-workbench.html) for offline reading. The opti
 
 The reference environment is Ubuntu 24.04 on x86-64 with Python 3.12,
 NumPy 2.4.3, PyTorch 2.9.1, Matplotlib 3.10.8 and Node.js 26.12.1.
-All 24 tests run on CPU. Node.js checks the embedded JavaScript, and GNU
+All 31 tests run on CPU. Node.js checks the embedded JavaScript, and GNU
 Coreutils provides `sha256sum`. The offline HTML workbench only needs a
 browser.
 
@@ -157,13 +165,13 @@ the tests.
    node --version
    ```
 
-3. Run all five suites from the repository root. After installation,
-   verification works offline. Expect 6 repository checks, 5 composer
-   tests, 3 crossover tests, 4 codec tests and 6 monkey trainer tests,
-   with no failures or skips.
+3. Run all six suites from the repository root. After installation,
+   verification works offline. Expect 6 repository checks, 7 composer
+   tests, 5 folklore tests, 3 crossover tests, 4 codec tests and 6
+   monkey trainer tests, with no failures or skips.
 
    ```bash
-   for suite in tests tools/composers_logic_pack tools/crossover_knee tools/modal_physics_codec tools/monkey_trainer
+   for suite in tests tools/composers_logic_pack tools/folklore_atlas tools/crossover_knee tools/modal_physics_codec tools/monkey_trainer
    do
        python -B -W error -m unittest discover -s "$suite" -p 'test_*.py' -v || exit 1
    done
