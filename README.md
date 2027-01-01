@@ -52,6 +52,14 @@ On [417 speech units](https://github.com/Atlas3DSS/platos-key-swiglu-pullback/tr
 - [quotient-manifold-bridges](https://github.com/Atlas3DSS/quotient-manifold-bridges) records four failed global Ridge gates. In Wall 5, raw sums first lost to baseline at two adapters on Qwen and three on Llama. [tools/crossover_knee](tools/crossover_knee/) tests switching on synthetic signals, and [tools/monkey_trainer](tools/monkey_trainer/) provides the canonical Monkey Trainer (`M108`) bounded-needle two-stop continuous (`BNTC`) collar and zero-flip scale reference with its falsified boundaries locked off by default. A stable switch offers no guarantee about a weight edit.
 - [monkey-fleas](https://github.com/Atlas3DSS/monkey-fleas) tests small updates. REINFORCE-K scored `0/8` unseen exact answers against `5/8` supervised. In [hutter-t0-eprocess-sheaf-blind-twin, M96](https://github.com/Atlas3DSS/hutter-t0-eprocess-sheaf-blind-twin/blob/df504f3aad3995e6e31c0618e640d50ed8eda214/evidence/wtd_w4_m96_rg_monad_ratchet_v100.json), offline distillation from a weaker frozen teacher cost `+0.00964` bits per byte against direct training. Those are two different failures.
 - [frm-tools](https://github.com/Atlas3DSS/frm-tools) can freeze the comparison, [frm-experiment-viewer](https://github.com/Atlas3DSS/frm-experiment-viewer) shows outstanding tests, and [frm-falsified-maybes](https://github.com/Atlas3DSS/frm-falsified-maybes) indexes negative results. Try [Claire Wang's controls](https://github.com/HazyResearch/platos-key/blob/main/docs/archive.md#claire-wangs-sciscape-series) before assigning credit to the rotation. These are suggestions for a joint test. We have no replication of these papers to report.
+- [platos-sphere](https://github.com/Atlas3DSS/platos-sphere) (angular direction, uncertainty cones, and axial vs antipodal response diagnostics) and [platos-epistemic-sphere](https://github.com/Atlas3DSS/platos-epistemic-sphere) (cost-bounded recover, repeat, change-tool, or stop decisions with interval bounds, Belnap queries, and witness sealing) extend [platos-compass](https://github.com/Atlas3DSS/platos-compass) off the plane. To run the synthetic three-tool Cantorian-pair walkthrough offline with no package installation, clone all four repositories into the same parent directory and run from that parent:
+
+  ```sh
+  PYTHONPATH=platos-compass:platos-sphere:platos-epistemic-sphere \
+    python3 -B platos-toolkit/tools/platos_pair_walkthrough.py
+  ```
+
+  See [tools/platos_pair_walkthrough.py](tools/platos_pair_walkthrough.py) for the matched synthetic worlds (`before: 1`, `after: 0`) across `recover`, `change_tool`, and `stop` cost regimes. Test the affine assumption by adding `w^2 + w` to the field with `s = +1`. Both fields agree at `w = 0` and `w = -1`. At `u = v = 0, w = +1` they give `11` and `13`. One extra observation resolves the original pair only under the declared model.
 
 ## Three offline checks
 

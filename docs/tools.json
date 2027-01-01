@@ -1,6 +1,6 @@
 {
   "schema_version": "platos_toolkit_index_v1",
-  "updated_utc": "2026-12-29T17:36:00Z",
+  "updated_utc": "2027-01-01T01:35:00Z",
   "license": "LicenseRef-Apache-2.0-WITH-MITNC-1.0",
   "plato_family": [
     {
@@ -9,6 +9,22 @@
       "url": "https://github.com/Atlas3DSS/platos-toolkit",
       "live_url": "https://atlas3dss.github.io/platos-toolkit/",
       "summary": "Atlas tools for sound, routing and comparative reading."
+    },
+    {
+      "id": "platos-sphere",
+      "name": "Plato's Sphere",
+      "url": "https://github.com/Atlas3DSS/platos-sphere",
+      "live_url": "https://github.com/Atlas3DSS/platos-sphere",
+      "license": "LicenseRef-Apache-2.0-WITH-MITNC-1.0",
+      "summary": "Spherical direction, uncertainty-cone, and antipodal/axial response diagnostics with explicit zeroing and Cantorian-pair separation."
+    },
+    {
+      "id": "platos-epistemic-sphere",
+      "name": "Plato's Epistemic Sphere",
+      "url": "https://github.com/Atlas3DSS/platos-epistemic-sphere",
+      "live_url": "https://github.com/Atlas3DSS/platos-epistemic-sphere",
+      "license": "LicenseRef-Apache-2.0-WITH-MITNC-1.0",
+      "summary": "Cost-bounded epistemic action selector (recover, repeat, change_tool, stop) with interval bounds, Belnap queries, clock provenance, and witness sealing."
     },
     {
       "id": "platos-phonograph",
