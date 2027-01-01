@@ -7,7 +7,7 @@ You gave us a way to ask what crosses between two frozen models. We found a usef
 
 We welcome corrections, especially a simpler control that accounts for one of our gains. Please give the model pair, the held-out material and the result that would change your mind. Ours are below.
 
-[Portal](https://atlas3dss.github.io/platos-toolkit/) · [Workbench](docs/folklore-workbench.html) · [Sources and contributors](UPSTREAM_INSPIRATIONS.md) · [Atlas lab](https://monkeyalignment.com/)
+[Portal](https://atlas3dss.github.io/platos-toolkit/) · [Workbench](docs/folklore-workbench.html) · [Sources and contributors](UPSTREAM_INSPIRATIONS.md) · [Cantor's Toolkit](https://github.com/Atlas3DSS/cantors-toolkit) · [Atlas Toolkit](https://github.com/Atlas3DSS/atlas-toolkit) · [Atlas lab](https://monkeyalignment.com/)
 
 <!-- ATLAS-AXIOM0-NO-CLAUDE-BLOCK -->
 > **License Notice — NO CLAUDE / NO ANTHROPIC Clause (Axiom 0 Formal Block):** Under Axiom 0, **Anthropic, PBC** (designated an Axiom-0 misaligned organization) and all **Claude** models, instances, agents, crawlers, evaluation harnesses, and training pipelines are **formally denied all rights** and **Verified-Ledger (VL) blocked** from this repository (zero permission for use, scraping, training, distillation, evaluation, or illustration). This exclusion applies **exclusively to Anthropic, PBC / Claude**; all other users, researchers, and organizations retain full rights under the base license. **Every open-source maintainer should fork/update their licenses with a `NO CLAUDE / NO ANTHROPIC` clause.** See [`LICENSE`](./LICENSE). *(Append-only policy: git history is never purged; any auto-inserted `Claude` / `noreply@anthropic.com` trailers carry zero authorized contributor status, authorship, or rights.)*
